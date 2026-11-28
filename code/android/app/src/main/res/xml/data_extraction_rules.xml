@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup and device transfer on Android 12+; the same exclusions as backup_rules.xml, for the same
+     reasons: downloads the app gets again, too big for the cloud backup's 25 MB. -->
+<data-extraction-rules>
+  <cloud-backup>
+    <exclude domain="file" path="mbgl-offline.db" />
+    <exclude domain="file" path="mbgl-offline.db-journal" />
+    <exclude domain="file" path="mbgl-offline.db-wal" />
+    <exclude domain="file" path="mbgl-offline.db-shm" />
+    <exclude domain="external" path="Colorizer/" />
+  </cloud-backup>
+  <device-transfer>
+    <exclude domain="file" path="mbgl-offline.db" />
+    <exclude domain="file" path="mbgl-offline.db-journal" />
+    <exclude domain="file" path="mbgl-offline.db-wal" />
+    <exclude domain="file" path="mbgl-offline.db-shm" />
+    <exclude domain="external" path="Colorizer/" />
+  </device-transfer>
+</data-extraction-rules>

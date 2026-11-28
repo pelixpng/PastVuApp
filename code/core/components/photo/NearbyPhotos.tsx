@@ -1,12 +1,13 @@
-import { FC, useCallback, useEffect, useMemo, useState } from 'react'
+import { FC, memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { Image } from 'expo-image'
-import { useTheme } from '@react-navigation/native'
-import { observer } from 'mobx-react-lite'
+import { useTheme } from 'expo-router'
 import ApiService from '../../api/apiService'
 import { NearbyPhoto } from '../../types/apiPhotoList'
 import { Spacer } from '../ui/Spacer'
 import { t } from '../../i18n'
+import LocaleStore from '../../store/Locale.store'
+import { useStore } from '../../store/Store'
 
 type NearbyPhotosProps = {
   cid: string
@@ -23,7 +24,7 @@ type NearbyPhotosProps = {
 }
 
 const GAP = 8
-// Enough to fill the widest tablet panel; the row clips the rest on a phone.
+// Enough to fill the widest wide-window pane; the row clips the rest in a narrow window.
 const PLACEHOLDERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 // Nothing to search around, or a point the server rejects: it fails on latitudes past ±90.
@@ -41,8 +42,9 @@ const Gap = () => <Spacer width={GAP} />
  * Shows placeholders while loading, so the comments below stay put when photos come back, and
  * nothing at all when the photo has no place on the map, nothing is near, or the request fails.
  */
-export const NearbyPhotos: FC<NearbyPhotosProps> = observer(
+export const NearbyPhotos: FC<NearbyPhotosProps> = memo(
   ({ cid, geo, onOpen, size = 88, inset = 0 }) => {
+    useStore(LocaleStore)
     const { colors } = useTheme()
     const hasPoint = validPoint(geo)
     const latitude = hasPoint ? geo[0] : undefined

@@ -1,9 +1,8 @@
-import { FC, Fragment } from 'react'
+import { FC, Fragment, memo } from 'react'
 import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import { CustomTheme } from '../theme/Theme'
-import { observer } from 'mobx-react-lite'
 import StandardAvatar from '../../../assets/avatar.png'
 import { formatLongDate, t, TranslationKey } from '../../i18n'
 import { formatNumber } from '../../utils/formatNumber'
@@ -11,6 +10,8 @@ import { UserProfile } from '../../types/apiUserProfile'
 import { Spacer } from '../ui/Spacer'
 import { HeaderIconButton } from '../ui/buttons/HeaderIconButton'
 import { PagedListState, ProfileState } from '../../services/userProfile'
+import LocaleStore from '../../store/Locale.store'
+import { useStore } from '../../store/Store'
 
 const SITE = 'https://pastvu.com'
 
@@ -23,7 +24,7 @@ const openLink = (url: string) => {
 
 /** A plural phrase such as "28 407 comments", with the number grouped the way the language writes it. */
 const countPhrase = (key: TranslationKey, count: number) => {
-  // i18n-js prints the bare number; only the digits change, so the plural form stays right.
+  // `t` prints the bare number; only the digits change, so the plural form stays right.
   return t(key, { count }).replace(String(count), formatNumber(count))
 }
 
@@ -77,12 +78,13 @@ const LinkedText: FC<{ text: string; color: string; linkColor: string }> = ({
 
 type ProfileSummaryProps = {
   profile: UserProfile
-  /** A share button beside the name, where the screen header has no room for it (tablet). */
+  /** A share button beside the name, where the screen header has no room for it (wide). */
   onShare?: () => void
 }
 
 /** The top of a profile page: avatar, names, counts, role, and the fields the user filled in. */
-export const ProfileSummary: FC<ProfileSummaryProps> = observer(({ profile, onShare }) => {
+export const ProfileSummary: FC<ProfileSummaryProps> = memo(({ profile, onShare }) => {
+  useStore(LocaleStore)
   const theme = useTheme() as CustomTheme
   const { colors } = theme
   const dark = theme.names?.themeName === 'dark'
@@ -193,8 +195,9 @@ export const ProfileSummary: FC<ProfileSummaryProps> = observer(({ profile, onSh
 })
 
 /** Fills the screen while the profile loads, or says why it could not be shown. */
-export const ProfileStatus: FC<{ state: ProfileState; onRetry: () => void }> = observer(
+export const ProfileStatus: FC<{ state: ProfileState; onRetry: () => void }> = memo(
   ({ state, onRetry }) => {
+    useStore(LocaleStore)
     const { colors } = useTheme()
     if (state.status === 'loading' || state.status === 'ready') {
       return (
@@ -225,7 +228,9 @@ type ListFooterProps = {
 }
 
 /** Under a profile list: the next page loading, a failed page with a retry, or an empty list. */
-export const ProfileListFooter: FC<ListFooterProps> = observer(({ list, emptyText, errorText }) => {
+export const ProfileListFooter: FC<ListFooterProps> = memo(({ list, emptyText, errorText }) => {
+  useStore(list)
+  useStore(LocaleStore)
   const { colors } = useTheme()
   if (list.loading) {
     return (

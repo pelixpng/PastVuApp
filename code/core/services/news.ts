@@ -14,9 +14,9 @@ export const savedNews = (): NewsItems[] | undefined => {
 }
 
 /**
- * The news feed, shared by every screen. It is 160 KB on the wire, which every tap on a link into
- * news used to download again; a feed less than FRESH_FOR old now serves instead, and `fresh` asks
- * anyway, as the news tab does when it opens. Each download is kept on the device for `savedNews`.
+ * The news feed, shared by every screen. It is 160 KB on the wire, so a feed less than FRESH_FOR
+ * old answers a tap on a link into news rather than being downloaded again; `fresh` asks anyway,
+ * as the news tab does when it opens. Each download is kept on the device for `savedNews`.
  */
 export const loadNews = (fresh = false): Promise<NewsItems[]> => {
   if (!feed || fresh || Date.now() - feed.at > FRESH_FOR) {

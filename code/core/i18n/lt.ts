@@ -33,6 +33,7 @@ export const lt = {
     streetViewHiddenText:
       '„Google“ taisyklės neleidžia rodyti „Street View“ panoramų šalia kito žemėlapio. Žemėlapis grįš, kai uždarysite palyginimą.',
     markersError: 'Nepavyko įkelti žemėlapio žymeklių',
+    locationError: 'Nepavyko nustatyti buvimo vietos',
     searchEmpty: 'Nieko nerasta',
     searchBusy: 'Paieška šiuo metu perkrauta. Pabandykite po minutės',
     searchDayLimit: 'Dienos paieškos limitas išnaudotas. Pabandykite rytoj',
@@ -204,12 +205,13 @@ export const lt = {
     github: 'Programėlės kodas „GitHub“',
     privacyPolicy: 'Privatumo politika',
     yandexTerms: 'Yandex Maps naudojimo sąlygos',
+    osmCopyright: 'OpenStreetMap: autoriai ir licencija',
     translationTitle: 'Vertimas',
     translationText:
       'Komentarus ir nuotraukų aprašymus verčia „Google“ vertėjas. Mašininiame vertime gali būti klaidų. „Google“ pranešimas:',
     creditsTitle: 'Padėkos',
     creditsText:
-      'Nuotraukos ir jų duomenys gaunami iš atviros PastVu API. Vietų paiešką teikia LocationIQ. Žemėlapius rodo „Google Maps Platform“ sistemoje „Android“ ir „Apple Maps“ sistemoje „iOS“, pasirinktinai „Yandex Maps“. Šių dienų panoramas teikia „Google Street View“. Nespalvotas nuotraukas tiesiog įrenginyje spalvina neuroninis tinklas DDColor (Kang ir kt., ICCV 2023, Apache 2.0 licencija).',
+      'Nuotraukos ir jų duomenys gaunami iš atviros PastVu API. Vietų paiešką teikia LocationIQ. Žemėlapius rodo „OpenStreetMap“ („MapLibre“), „Apple Maps“ sistemoje „iOS“, „Google Maps Platform“ sistemoje „Android“ arba „Yandex Maps“ – pagal pasirinkimą nustatymuose. Šių dienų panoramas teikia „Google Street View“. Nespalvotas nuotraukas tiesiog įrenginyje spalvina neuroninis tinklas DDColor (Kang ir kt., ICCV 2023, Apache 2.0 licencija).',
     teamTitle: 'Komanda',
     teamText: 'Žmonės, kurie sukūrė ir testavo programėlę.',
     developer: 'Semionas Kuzminas • Kūrėjas',

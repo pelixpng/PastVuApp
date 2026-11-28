@@ -1,10 +1,11 @@
-import { FC } from 'react'
+import { FC, memo } from 'react'
 import { View } from 'react-native'
-import { observer } from 'mobx-react-lite'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import Animated, { Easing, ZoomIn, ZoomOut } from 'react-native-reanimated'
 import { HeaderIconButton } from '../ui/buttons/HeaderIconButton'
 import { PostColorize } from '../../store/PostColorize'
+import LocaleStore from '../../store/Locale.store'
+import { useStore } from '../../store/Store'
 import { HEADER_GAP } from '../../utils/headerGap'
 import { t } from '../../i18n'
 
@@ -25,20 +26,23 @@ const showsCompareOriginalButton = (colorize: PostColorize, showCompareOriginal:
 
 /**
  * How many buttons ColorizeButtons shows for this state, for a header that spaces its buttons by
- * how many there are (see headerGap). Read inside an observer, so the count follows the state.
+ * how many there are (see headerGap). Read it in a component subscribed to `colorize`, so the count
+ * follows the state.
  */
 export const colorizeButtonCount = (colorize: PostColorize, showCompareOriginal = true) =>
   Number(showsCompareOriginalButton(colorize, showCompareOriginal)) +
   Number(colorize.isColorizing || colorize.canColorize)
 
 /**
- * The tablet's colour buttons for a header row of 44 pt buttons, each followed by the row's gap.
+ * The wide pane's colour buttons for a header row of 44 pt buttons, each followed by the row's gap.
  * Once coloured, the button stacking the colour version above the original grows in on the left.
  * The palette, only on black-and-white photos, colours the photo or goes back to the original; it
  * is greyed out while colouring, as the photo itself shows the progress.
  */
-export const ColorizeButtons: FC<Props> = observer(
-  ({ colorize, showCompareOriginal = true, gap = HEADER_GAP }) => {
+export const ColorizeButtons: FC<Props> = memo(
+  ({ colorize, showCompareOriginal = true, gap = HEADER_GAP }: Props) => {
+    useStore(colorize)
+    useStore(LocaleStore)
     const { colors } = useTheme()
     const spacing = { marginRight: gap }
     return (

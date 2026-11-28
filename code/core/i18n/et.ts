@@ -33,6 +33,7 @@ export const et = {
     streetViewHiddenText:
       'Google’i tingimused ei luba näidata Street View panoraame teise kaardi kõrval. Kaart ilmub tagasi, kui sulgete võrdluse.',
     markersError: 'Kaardimärkide laadimine ebaõnnestus',
+    locationError: 'Asukoha määramine ebaõnnestus',
     searchEmpty: 'Midagi ei leitud',
     searchBusy: 'Otsing on praegu ülekoormatud. Proovige minuti pärast uuesti',
     searchDayLimit: 'Päevane otsingulimiit on täis. Proovige homme uuesti',
@@ -203,12 +204,13 @@ export const et = {
     github: 'Rakenduse lähtekood GitHubis',
     privacyPolicy: 'Privaatsuspoliitika',
     yandexTerms: 'Yandex Mapsi kasutustingimused',
+    osmCopyright: 'OpenStreetMap: autorid ja litsents',
     translationTitle: 'Tõlkimine',
     translationText:
       'Kommentaare ja fotode kirjeldusi tõlgib Google’i tõlge. Masintõlkes võib olla vigu. Google’i teade:',
     creditsTitle: 'Tänusõnad',
     creditsText:
-      'Fotod ja nende andmed tulevad avatud PastVu API-st. Kohaotsingut pakub LocationIQ. Kaarte kuvab Androidis Google Maps Platform ja iOS-is Apple Maps, soovi korral Yandex Maps. Tänased panoraamid annab Google Street View. Mustvalgeid fotosid värvib otse seadmes närvivõrk DDColor (Kang jt, ICCV 2023, Apache 2.0 litsents).',
+      'Fotod ja nende andmed tulevad avatud PastVu API-st. Kohaotsingut pakub LocationIQ. Kaarte kuvab OpenStreetMap (MapLibre), iOS-is Apple Maps, Androidis Google Maps Platform või Yandex Maps – vastavalt seadetes tehtud valikule. Tänased panoraamid annab Google Street View. Mustvalgeid fotosid värvib otse seadmes närvivõrk DDColor (Kang jt, ICCV 2023, Apache 2.0 litsents).',
     teamTitle: 'Meeskond',
     teamText: 'Inimesed, kes rakenduse lõid ja seda testisid.',
     developer: 'Semjon Kuzmin • Arendaja',

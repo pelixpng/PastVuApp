@@ -1,15 +1,15 @@
 import { useCallback } from 'react'
 import { AppState, Platform, StatusBar } from 'react-native'
-import { useFocusEffect, useTheme } from '@react-navigation/native'
-import { SystemBars } from 'react-native-edge-to-edge'
+import { useFocusEffect, useTheme } from 'expo-router'
+import { popStatusBarFlags, pushStatusBarFlags } from '../../modules/status-bar-flags'
 
 /**
  * White status bar icons while the screen is focused, whatever the app's theme: the full-screen
  * photo sits on black, where the light theme's dark icons disappear. Losing focus hands the bar
- * back to the theme as soon as the screen starts closing, not once its card has finished leaving.
+ * back to the theme as soon as the screen starts closing, not once it has finished leaving.
  *
  * On iOS the root StatusBar's entry stays underneath and comes back by itself. Android needs both
- * writes the root makes (see AppMobile): SystemBars for the legacy window flags, and
+ * writes the root makes (see app/_layout.tsx): pushStatusBarFlags for the legacy window flags, and
  * StatusBar.setBarStyle for the WindowInsetsController appearance. The root rewrites the latter
  * on every return to the foreground, so this does too, after it.
  */
@@ -23,7 +23,7 @@ export const useLightStatusBar = () => {
         const entry = StatusBar.pushStackEntry({ barStyle: 'light-content', animated: true })
         return () => StatusBar.popStackEntry(entry)
       }
-      const entry = SystemBars.pushStackEntry({ style: { statusBar: 'light' } })
+      const entry = pushStatusBarFlags('light-content')
       const apply = () => StatusBar.setBarStyle('light-content', true)
       apply()
       const subscription = AppState.addEventListener('change', state => {
@@ -31,7 +31,7 @@ export const useLightStatusBar = () => {
       })
       return () => {
         subscription.remove()
-        SystemBars.popStackEntry(entry)
+        popStatusBarFlags(entry)
         StatusBar.setBarStyle(themeBarStyle, true)
       }
     }, [themeBarStyle]),

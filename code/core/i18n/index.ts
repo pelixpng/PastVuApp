@@ -1,5 +1,4 @@
-import { I18n } from 'i18n-js'
-import LocaleStore from '../store/Locale.store'
+import LocaleStore, { type AppLocale } from '../store/Locale.store'
 import { en } from './en'
 import { ru } from './ru'
 import { uk } from './uk'
@@ -13,65 +12,86 @@ import { et } from './et'
 import { lv } from './lv'
 import { lt } from './lt'
 import { sr } from './sr'
+import { hr } from './hr'
 import { fr } from './fr'
 
-const i18n = new I18n({ en, ru, uk, be, pl, de, cs, hu, fi, et, lv, lt, sr, fr })
-i18n.defaultLocale = 'en'
-i18n.enableFallback = true
+type Dictionary = Record<string, unknown>
 
-// i18n-js ships English plural rules only (one/other), which also fit de, hu, fi and et.
-// The others need their own CLDR categories; each dictionary carries exactly the keys its
-// rule can return.
+// Keyed by the store's own list, so a language added there without a dictionary does not compile.
+const dictionaries: Record<AppLocale, Dictionary> = {
+  en,
+  ru,
+  uk,
+  be,
+  pl,
+  de,
+  cs,
+  hu,
+  fi,
+  et,
+  lv,
+  lt,
+  sr,
+  hr,
+  fr,
+}
+
+type PluralForm = 'zero' | 'one' | 'few' | 'other'
+
+// CLDR plural categories; each dictionary carries exactly the keys its rule can return.
 
 // East and South Slavic: 1, 21, 31 → one; 2-4, 22-24 → few; the rest → other.
-const slavicPlural = (count: number) => {
+const slavicPlural = (count: number): PluralForm => {
   const mod10 = count % 10
   const mod100 = count % 100
-  if (mod10 === 1 && mod100 !== 11) return ['one']
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return ['few']
-  return ['other']
-}
-for (const locale of ['ru', 'uk', 'be', 'sr']) {
-  i18n.pluralization.register(locale, (_i18n, count) => slavicPlural(count))
+  if (mod10 === 1 && mod100 !== 11) return 'one'
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'few'
+  return 'other'
 }
 
-// Polish: only exactly 1 is "one"; 22-24 are still "few".
-i18n.pluralization.register('pl', (_i18n, count) => {
-  const mod10 = count % 10
-  const mod100 = count % 100
-  if (count === 1) return ['one']
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return ['few']
-  return ['other']
-})
+const PLURAL_RULES: Partial<Record<AppLocale, (count: number) => PluralForm>> = {
+  ru: slavicPlural,
+  uk: slavicPlural,
+  be: slavicPlural,
+  sr: slavicPlural,
+  hr: slavicPlural,
+  // Polish: only exactly 1 is "one"; 22-24 are still "few".
+  pl: count => {
+    const mod10 = count % 10
+    const mod100 = count % 100
+    if (count === 1) return 'one'
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'few'
+    return 'other'
+  },
+  // Czech: 1 → one; 2-4 → few; the rest → other.
+  cs: count => {
+    if (count === 1) return 'one'
+    if (count >= 2 && count <= 4) return 'few'
+    return 'other'
+  },
+  // Lithuanian: 1, 21, 31 → one; 2-9, 22-29 → few; 11-19 and round tens → other.
+  lt: count => {
+    const mod10 = count % 10
+    const mod100 = count % 100
+    if (mod100 >= 11 && mod100 <= 19) return 'other'
+    if (mod10 === 1) return 'one'
+    if (mod10 >= 2 && mod10 <= 9) return 'few'
+    return 'other'
+  },
+  // Latvian: 0, 10-20 and round tens → zero; 1, 21, 31 → one; the rest → other.
+  lv: count => {
+    const mod10 = count % 10
+    const mod100 = count % 100
+    if (mod10 === 0 || (mod100 >= 11 && mod100 <= 19)) return 'zero'
+    if (mod10 === 1) return 'one'
+    return 'other'
+  },
+  // French: 0 and 1 are singular.
+  fr: count => (count <= 1 ? 'one' : 'other'),
+}
 
-// Czech: 1 → one; 2-4 → few; the rest → other.
-i18n.pluralization.register('cs', (_i18n, count) => {
-  if (count === 1) return ['one']
-  if (count >= 2 && count <= 4) return ['few']
-  return ['other']
-})
-
-// Lithuanian: 1, 21, 31 → one; 2-9, 22-29 → few; 11-19 and round tens → other.
-i18n.pluralization.register('lt', (_i18n, count) => {
-  const mod10 = count % 10
-  const mod100 = count % 100
-  if (mod100 >= 11 && mod100 <= 19) return ['other']
-  if (mod10 === 1) return ['one']
-  if (mod10 >= 2 && mod10 <= 9) return ['few']
-  return ['other']
-})
-
-// Latvian: 0, 10-20 and round tens → zero; 1, 21, 31 → one; the rest → other.
-i18n.pluralization.register('lv', (_i18n, count) => {
-  const mod10 = count % 10
-  const mod100 = count % 100
-  if (mod10 === 0 || (mod100 >= 11 && mod100 <= 19)) return ['zero']
-  if (mod10 === 1) return ['one']
-  return ['other']
-})
-
-// French: 0 and 1 are singular.
-i18n.pluralization.register('fr', (_i18n, count) => (count <= 1 ? ['one'] : ['other']))
+// English, German, Hungarian, Finnish and Estonian: only exactly 1 is singular.
+const defaultPlural = (count: number): PluralForm => (count === 1 ? 'one' : 'other')
 
 // A plural entry ({ one, other }) is a leaf too: callers pass its parent key plus a count.
 type Leaves<T> = {
@@ -84,22 +104,59 @@ type Leaves<T> = {
 
 export type TranslationKey = Leaves<Omit<typeof en, 'date'>>
 
+const lookup = (dictionary: Dictionary, key: string): unknown => {
+  let node: unknown = dictionary
+  for (const part of key.split('.')) {
+    if (node === null || typeof node !== 'object') return undefined
+    node = (node as Dictionary)[part]
+  }
+  return node
+}
+
+/** The entry for a key and the language it came from: the requested one, or English as a fallback. */
+const entryFor = (locale: AppLocale, key: string): [entry: unknown, from: AppLocale] => {
+  const entry = lookup(dictionaries[locale], key)
+  return entry == null ? [lookup(dictionaries.en, key), 'en'] : [entry, locale]
+}
+
+// The dictionaries write `%{name}`; `{{name}}` is accepted as well, as it always has been.
+const PLACEHOLDER = /(?:%\{|\{\{)(.*?)\}\}?/g
+
+// A value left out prints a visible marker instead of the bare placeholder, so it gets noticed.
+const interpolate = (text: string, values: Record<string, unknown>): string =>
+  text.replace(PLACEHOLDER, (placeholder, name: string) => {
+    const value = values[name]
+    return value == null ? `[missing "${placeholder}" value]` : String(value)
+  })
+
 /**
- * Reading `LocaleStore.locale` here is what ties translations to MobX: every `observer` component
- * that renders a translated string re-renders on a language switch, and every `computed` that
- * builds one is invalidated. No provider, no context, and it works the same in view models and
- * services, where roughly half of this app's strings live.
+ * The text for a key in the current language, falling back to English. `%{name}` placeholders are
+ * filled from `options`; a plural entry picks its form by `options.count`.
+ *
+ * It reads `LocaleStore.locale` on every call: no provider, no context, and it works the same in
+ * models and services, where roughly half of this app's strings live. A component that
+ * renders a translated string, or a getter that builds one, subscribes to `LocaleStore` to follow a
+ * language switch.
  */
 export const t = (key: TranslationKey, options?: Record<string, unknown>): string => {
-  i18n.locale = LocaleStore.locale
-  return i18n.t(key, options)
+  const locale = LocaleStore.locale
+  const [entry, from] = entryFor(locale, key)
+  const values: Record<string, unknown> = { ...options }
+  let text = entry
+  if (entry !== null && typeof entry === 'object' && !Array.isArray(entry)) {
+    // A plural entry without a count reads as zero rather than handing an object to the caller.
+    values.count ??= 0
+    const forms = entry as Partial<Record<PluralForm, string>>
+    // The rule of the language the forms came from: English forms have no "few" to pick.
+    const form = (PLURAL_RULES[from] ?? defaultPlural)(Number(values.count))
+    text = forms[form] ?? forms.other
+  }
+  if (typeof text !== 'string') return `[missing "${locale}.${key}" translation]`
+  return interpolate(text, values)
 }
 
 /** Month names in the current language, for the hand-rolled date formatter. */
-export const months = (): string[] => {
-  i18n.locale = LocaleStore.locale
-  return i18n.t('date.months') as unknown as string[]
-}
+export const months = (): string[] => entryFor(LocaleStore.locale, 'date.months')[0] as string[]
 
 const LOCALE_TAGS: Record<string, string> = {
   ru: 'ru-RU',
@@ -115,6 +172,7 @@ const LOCALE_TAGS: Record<string, string> = {
   lv: 'lv-LV',
   lt: 'lt-LT',
   sr: 'sr-Cyrl-RS',
+  hr: 'hr-HR',
   fr: 'fr-FR',
 }
 

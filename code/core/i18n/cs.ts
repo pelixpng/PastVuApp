@@ -33,6 +33,7 @@ export const cs = {
     streetViewHiddenText:
       'Podmínky Googlu nedovolují zobrazovat panoramata Street View vedle jiné mapy. Mapa se vrátí, když porovnání zavřete.',
     markersError: 'Nepodařilo se načíst značky na mapě',
+    locationError: 'Nepodařilo se určit polohu',
     searchEmpty: 'Nic nenalezeno',
     searchBusy: 'Vyhledávání je teď přetížené. Zkuste to za minutu',
     searchDayLimit: 'Denní limit vyhledávání byl vyčerpán. Zkuste to zítra',
@@ -204,12 +205,13 @@ export const cs = {
     github: 'Zdrojový kód aplikace na GitHubu',
     privacyPolicy: 'Zásady ochrany osobních údajů',
     yandexTerms: 'Podmínky používání Yandex Maps',
+    osmCopyright: 'OpenStreetMap: autoři a licence',
     translationTitle: 'Překlad',
     translationText:
       'Komentáře a popisy fotografií překládá Překladač Google. Strojový překlad může obsahovat chyby. Upozornění od Google:',
     creditsTitle: 'Poděkování',
     creditsText:
-      'Fotografie a jejich údaje pocházejí z otevřeného API PastVu. Vyhledávání míst zajišťuje LocationIQ. Mapy vykresluje Google Maps Platform na Androidu a Apple Maps na iOS, volitelně Yandex Maps. Dnešní panoramata poskytuje Google Street View. Černobílé fotky koloruje přímo v zařízení neuronová síť DDColor (Kang a kol., ICCV 2023, licence Apache 2.0).',
+      'Fotografie a jejich údaje pocházejí z otevřeného API PastVu. Vyhledávání míst zajišťuje LocationIQ. Mapy vykresluje OpenStreetMap (MapLibre), Apple Maps na iOS, Google Maps Platform na Androidu nebo Yandex Maps – podle volby v nastavení. Dnešní panoramata poskytuje Google Street View. Černobílé fotky koloruje přímo v zařízení neuronová síť DDColor (Kang a kol., ICCV 2023, licence Apache 2.0).',
     teamTitle: 'Tým',
     teamText: 'Lidé, kteří aplikaci vytvořili a testovali.',
     developer: 'Semjon Kuzmin • Vývojář',

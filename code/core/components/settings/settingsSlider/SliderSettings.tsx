@@ -1,7 +1,7 @@
 import { FC } from 'react'
-import { Slider } from '@miblanchard/react-native-slider'
 import { View, Text } from 'react-native'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
+import { RangeSlider } from '../../ui/RangeSlider'
 import { s } from './style'
 
 type SliderComponentProps = {
@@ -26,18 +26,15 @@ export const SliderComponent: FC<SliderComponentProps> = ({
         <Text style={[s.labelText, { color: colors.textFirst }]}>{title}</Text>
         <Text style={[s.labelText, { color: colors.textFirst }]}>{value.toString()}</Text>
       </View>
-      <Slider
-        minimumValue={minValue}
-        maximumValue={maxValue}
-        thumbStyle={s.thumb}
-        containerStyle={s.container}
-        thumbTintColor={colors.basePrimary}
-        animateTransitions={true}
-        maximumTrackTintColor={colors.baseThird}
-        minimumTrackTintColor={colors.basePrimary}
-        value={value}
-        onValueChange={setValue}
+      {/* The number above comes from the store, so the setting is saved as the thumb moves. */}
+      <RangeSlider
+        min={minValue}
+        max={maxValue}
         step={1}
+        thumbSize={s.thumb.width}
+        style={s.container}
+        value={[value]}
+        onChange={setValue}
       />
       <View style={s.labelTextContainer}>
         <Text style={[s.labelText, { color: colors.textSecond }]}>{minValue.toString()}</Text>

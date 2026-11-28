@@ -1,7 +1,6 @@
-import { FC } from 'react'
+import { FC, memo } from 'react'
 import { Text, StyleSheet, Platform } from 'react-native'
-import { useTheme } from '@react-navigation/native'
-import { observer } from 'mobx-react-lite'
+import { useTheme } from 'expo-router'
 import { RadioButtons } from '../ui/buttons/radioButton/RadioButtons'
 import { UICard } from '../ui/UICards'
 import { Spacer } from '../ui/Spacer'
@@ -14,16 +13,24 @@ import ThemeStore from '../../store/Theme.store'
 import LocaleStore from '../../store/Locale.store'
 import ColorizeStore from '../../store/Colorize.store'
 import TranslationStore from '../../store/Translation.store'
+import { useStore } from '../../store/Store'
 import { SettingsOptions } from '../../constants/settings'
-import { isYandexConfigured } from '../../services/yandexMaps'
 import { TRANSLATION_AVAILABLE } from '../../services/translate'
 import { t } from '../../i18n'
 
 /**
- * The cards of the app settings, the same on a phone and a tablet. The screen around them supplies
+ * The cards of the app settings, the same in either width. The screen around them supplies
  * the scrolling container and its side margins.
  */
-export const AppSettingsContent: FC = observer(() => {
+export const AppSettingsContent: FC = memo(() => {
+	useStore(ApiStore)
+	useStore(MapStore)
+	useStore(ThemeStore)
+	useStore(LocaleStore)
+	// Selected: these two stores also emit for every photo coloured or checked, every translation
+	// and every language detected, while the settings may stay mounted in their tab.
+	const watermark = useStore(ColorizeStore, store => store.watermark)
+	const translationEnabled = useStore(TranslationStore, store => store.enabled)
 	const { colors } = useTheme()
 	return (
 		<>
@@ -108,25 +115,22 @@ export const AppSettingsContent: FC = observer(() => {
 				/>
 			</UICard>
 			<Spacer height={16} />
-			{isYandexConfigured() && (
-				<>
-					<UICard>
-						<Text style={[s.titleText, { color: colors.textFirst }]}>
-							{t('appSettings.mapProviderSection')}
-						</Text>
-						<Spacer height={4} />
-						<Text style={[s.descriptionText, { color: colors.textSecond }]}>
-							{t('appSettings.mapProviderHint')}
-						</Text>
-						<Spacer height={12} />
-						{/* Asks for consent the first time Yandex Maps is chosen. */}
-						<MapProviderRadio options={SettingsOptions.mapProviderOptions()} />
-					</UICard>
-					<Spacer height={16} />
-				</>
-			)}
-			{/* Layers and marker styles belong to Google/Apple maps; Yandex draws its own. */}
-			{MapStore.mapProvider !== 'yandex' && (
+			{/* Without the Yandex key there is still a choice: the platform's map or OpenStreetMap. */}
+			<UICard>
+				<Text style={[s.titleText, { color: colors.textFirst }]}>
+					{t('appSettings.mapProviderSection')}
+				</Text>
+				<Spacer height={4} />
+				<Text style={[s.descriptionText, { color: colors.textSecond }]}>
+					{t('appSettings.mapProviderHint')}
+				</Text>
+				<Spacer height={12} />
+				{/* Asks for consent the first time Yandex Maps is chosen. */}
+				<MapProviderRadio options={SettingsOptions.mapProviderOptions()} />
+			</UICard>
+			<Spacer height={16} />
+			{/* Layers belong to Google/Apple maps: Yandex draws its own, OpenStreetMap has one. */}
+			{MapStore.mapProvider !== 'yandex' && MapStore.mapProvider !== 'osm' && (
 				<>
 					<UICard>
 						<Text style={[s.titleText, { color: colors.textFirst }]}>
@@ -146,7 +150,8 @@ export const AppSettingsContent: FC = observer(() => {
 					<Spacer height={16} />
 				</>
 			)}
-			{Platform.OS === 'android' && MapStore.mapProvider !== 'yandex' && (
+			{/* Google's own pins are the old style; the other maps draw only the app's markers. */}
+			{Platform.OS === 'android' && MapStore.mapProvider === 'google' && (
 				<>
 					<UICard>
 						<Text style={[s.titleText, { color: colors.textFirst }]}>
@@ -193,7 +198,7 @@ export const AppSettingsContent: FC = observer(() => {
 				<Spacer height={12} />
 				<RadioButtons
 					options={SettingsOptions.yesNoOptions()}
-					selectedValue={ColorizeStore.watermark ? 'yes' : 'no'}
+					selectedValue={watermark ? 'yes' : 'no'}
 					setValue={value => ColorizeStore.setWatermark(value === 'yes')}
 				/>
 			</UICard>
@@ -212,7 +217,7 @@ export const AppSettingsContent: FC = observer(() => {
 						<Spacer height={12} />
 						<RadioButtons
 							options={SettingsOptions.yesNoOptions()}
-							selectedValue={TranslationStore.enabled ? 'yes' : 'no'}
+							selectedValue={translationEnabled ? 'yes' : 'no'}
 							setValue={value => TranslationStore.setEnabled(value === 'yes')}
 						/>
 					</UICard>

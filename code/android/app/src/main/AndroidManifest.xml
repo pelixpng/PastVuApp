@@ -15,7 +15,7 @@
       <data android:scheme="https"/>
     </intent>
   </queries>
-  <application android:name=".MainApplication" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:allowBackup="true" android:theme="@style/AppTheme" android:supportsRtl="true" android:enableOnBackInvokedCallback="false" android:localeConfig="@xml/locales_config" android:requestLegacyExternalStorage="true">
+  <application android:name=".MainApplication" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:allowBackup="true" android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules" android:theme="@style/AppTheme" android:supportsRtl="true" android:enableOnBackInvokedCallback="false" android:localeConfig="@xml/locales_config" android:requestLegacyExternalStorage="true">
     <meta-data android:name="com.google.android.geo.API_KEY" android:value="${MAPS_API_KEY}"/>
     <meta-data android:name="PLACE_API_KEY" android:value="${PLACE_API_KEY}"/>
     <meta-data android:name="STREET_VIEW_API_KEY" android:value="${STREET_VIEW_API_KEY}"/>
@@ -38,6 +38,11 @@
         <data android:scheme="exp+pastvuapp"/>
       </intent-filter>
     </activity>
+    <!-- Below Android 13 the language picked in the app is kept by AppCompat only through this
+         service: without it, it is forgotten when the app is closed. -->
+    <service android:name="androidx.appcompat.app.AppLocalesMetadataHolderService" android:enabled="false" android:exported="false">
+      <meta-data android:name="autoStoreLocales" android:value="true"/>
+    </service>
     <service android:name="expo.modules.location.services.LocationTaskService" tools:node="remove"/>
     <service android:name="expo.modules.location.next.locationForegroundService.LocationForegroundService" tools:node="remove"/>
     <uses-library android:name="org.apache.http.legacy" android:required="false"/>

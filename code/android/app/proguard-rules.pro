@@ -13,11 +13,6 @@
 
 # Add any project specific keep options here:
 
-# R8 shrinks and obfuscates release builds without optimizing them. AGP 9 accepts only the
-# proguard-android-optimize.txt preset, and the keep rules here and in the libraries are untested
-# with optimization (Yandex MapKit, ONNX Runtime JNI, MMKV, the app's own modules).
--dontoptimize
-
 # @generated begin expo-build-properties - expo prebuild (DO NOT MODIFY)
 # React Native view managers of the Yandex map fork are looked up by name.
 -keep class com.yamaplite.** { *; }
@@ -38,4 +33,16 @@
 # which R8 strips if android.r8.strictFullModeForKeepRules is turned on in gradle.properties.
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 -keep class * extends androidx.work.InputMerger { <init>(); }
+# React Native Gesture Handler finds the setter by name; R8 already dropped it, which loses the delay
+# of a pressed row's highlight in a scrolling list.
+-keep interface com.facebook.react.uimanager.HasChildPressedStateDelay { *; }
+# Exceptions built in C++ by their signature (expo-modules-core, Exceptions.cpp); only the classes
+# are kept by @DoNotStrip.
+-keepclassmembers class expo.modules.kotlin.exception.UnexpectedException { <init>(java.lang.String); }
+-keepclassmembers class expo.modules.kotlin.exception.InvalidArgsNumberException { <init>(int,int,int); }
+-keepclassmembers class expo.modules.kotlin.exception.JavaScriptEvaluateException { <init>(java.lang.String,java.lang.String); }
+# The only strong reference to a listener react-native-screens holds through a WeakReference.
+-keepclassmembers,allowobfuscation class com.swmansion.rnscreens.gamma.stack.header.StackHeaderCoordinatorLayout { *** onHeaderConfigAttached; }
+# Read by name in maplibre-react-native (MLRNMapView).
+-keepclassmembers class org.maplibre.android.maps.renderer.surfaceview.MapLibreSurfaceView { *** detachedListener; *** renderThread; }
 # @generated end expo-build-properties

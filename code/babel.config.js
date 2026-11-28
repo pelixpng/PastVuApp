@@ -2,13 +2,10 @@ module.exports = function (api) {
   api.cache(true)
   return {
     presets: ['babel-preset-expo'],
-    plugins: [
-      ['@babel/plugin-proposal-decorators', { version: 'legacy' }],
-      'react-native-worklets/plugin',
-    ],
-    // MobX legacy-декораторы требуют set-семантики полей класса. С Hermes/Metro
-    // babel-preset-expo этого не делает, поэтому форсируем class-properties в loose
-    // только для нашего кода (в node_modules это ломало бы TS `declare`-поля).
+    plugins: ['react-native-worklets/plugin'],
+    // Поля классов нашего кода — с set-семантикой (loose), как он и писался: сторы и модели
+    // объявляют поля поверх полей базовых классов, а define-семантика меняла бы это поведение.
+    // Только для нашего кода (в node_modules это ломало бы TS `declare`-поля).
     overrides: [
       {
         // Функция, а не RegExp: Metro вычисляет cache-key без filename, и

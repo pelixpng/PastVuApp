@@ -1,7 +1,7 @@
 import { FC, memo } from 'react'
 import { FontAwesome5 } from '../ui/icons'
 import { StyleSheet, TouchableOpacity } from 'react-native'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 
 type LocationButtonProps = {
 	onPress: () => void
@@ -9,7 +9,7 @@ type LocationButtonProps = {
 
 /**
  * The map's "my location" button. Placed by its parent: both maps stack it under the
- * nearby-photos button, and the phone moves both with the sheet.
+ * nearby-photos button, and the narrow map moves both with the sheet.
  */
 const GetLocationButton: FC<LocationButtonProps> = ({ onPress }) => {
 	const { colors } = useTheme()

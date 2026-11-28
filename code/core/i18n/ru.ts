@@ -33,6 +33,7 @@ export const ru = {
     streetViewHiddenText:
       'Правила Google не разрешают показывать панорамы Street View рядом с другой картой. Карта вернётся, когда вы закроете сравнение.',
     markersError: 'Не удалось загрузить метки',
+    locationError: 'Не удалось определить местоположение',
     searchEmpty: 'Ничего не найдено',
     searchBusy: 'Поиск сейчас перегружен. Попробуйте через минуту',
     searchDayLimit: 'Дневной лимит поиска исчерпан. Попробуйте завтра',
@@ -204,12 +205,13 @@ export const ru = {
     github: 'GitHub приложения',
     privacyPolicy: 'Политика конфиденциальности',
     yandexTerms: 'Условия использования сервиса Яндекс Карты',
+    osmCopyright: 'OpenStreetMap: авторы и лицензия',
     translationTitle: 'Перевод',
     translationText:
       'Комментарии и описания фотографий переводит Google Переводчик. В машинном переводе возможны ошибки. Уведомление Google:',
     creditsTitle: 'Используемые ресурсы',
     creditsText:
-      'Фотографии и их описания берутся из открытого API PastVu. Поиск мест работает на LocationIQ. Карты отрисовываются через Google Maps Platform на Android и Apple Maps на iOS, по выбору — через Яндекс Карты. Панорамы «как сейчас» предоставляет Google Street View. Чёрно-белые фото раскрашивает нейросеть DDColor (Kang и др., ICCV 2023, лицензия Apache 2.0) прямо на устройстве.',
+      'Фотографии и их описания берутся из открытого API PastVu. Поиск мест работает на LocationIQ. Карты отрисовываются через OpenStreetMap (MapLibre), Apple Maps на iOS, Google Maps Platform на Android или Яндекс Карты — что выбрано в настройках. Панорамы «как сейчас» предоставляет Google Street View. Чёрно-белые фото раскрашивает нейросеть DDColor (Kang и др., ICCV 2023, лицензия Apache 2.0) прямо на устройстве.',
     teamTitle: 'Разработчики',
     teamText: 'Персоны участвовавшие в разработке и отладке приложения.',
     developer: 'Семён Кузьмин • Разработчик',

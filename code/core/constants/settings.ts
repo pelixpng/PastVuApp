@@ -1,6 +1,7 @@
 import { Platform } from 'react-native'
 import { OptionsRadioButton } from '../components/ui/buttons/radioButton/RadioButtons'
 import { t } from '../i18n'
+import { isYandexConfigured } from '../services/yandexMaps'
 
 const yesNoOptions = (): OptionsRadioButton[] => [
 	{ label: t('common.yes'), value: 'yes' },
@@ -34,7 +35,10 @@ const mapProviderOptions = (): OptionsRadioButton[] => [
 		label: Platform.OS === 'ios' ? 'Apple Maps' : 'Google Maps',
 		value: Platform.OS === 'ios' ? 'apple' : 'google'
 	},
-	{ label: t('options.mapYandex'), value: 'yandex' }
+	{ label: 'OpenStreetMap', value: 'osm' },
+	...(isYandexConfigured()
+		? [{ label: t('options.mapYandex'), value: 'yandex' }]
+		: [])
 ]
 const languageOptions = (): OptionsRadioButton[] => [
 	// Language names stay in their own language; only the system option is translated.
@@ -45,6 +49,7 @@ const languageOptions = (): OptionsRadioButton[] => [
 	{ label: 'Eesti', value: 'et' },
 	{ label: 'English', value: 'en' },
 	{ label: 'Français', value: 'fr' },
+	{ label: 'Hrvatski', value: 'hr' },
 	{ label: 'Latviešu', value: 'lv' },
 	{ label: 'Lietuvių', value: 'lt' },
 	{ label: 'Magyar', value: 'hu' },

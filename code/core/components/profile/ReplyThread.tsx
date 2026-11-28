@@ -1,6 +1,6 @@
 import { FC } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import { CustomTheme } from '../theme/Theme'
 
 /** Where the line runs: the centre of the 80 pt thumbnail in the photo row above. */

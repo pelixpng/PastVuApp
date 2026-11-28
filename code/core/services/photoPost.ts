@@ -99,26 +99,9 @@ export const recordHistory = (
   return updated
 }
 
-export const isFavorite = (cid: string): boolean => {
-  const favorites: CollectionItem[] = MMKVStorage.get('Favorites') ?? []
-  return favorites.some(item => item.cid === cid)
-}
-
-/** Adds or removes the photo from favorites and reports the resulting state. */
-export const toggleFavorite = (photo: Photo, cid: string): boolean => {
-  const favorites: CollectionItem[] = MMKVStorage.get('Favorites') ?? []
-  const wasFavorite = favorites.some(item => item.cid === cid)
-  const updated = wasFavorite
-    ? favorites.filter(item => item.cid !== cid)
-    : [toCollectionItem(photo, cid), ...favorites]
-
-  MMKVStorage.set('Favorites', updated)
-  return !wasFavorite
-}
-
 export type Resolution = { width: number; height: number }
 
-/** What the full-screen route takes, on the phone and the tablet. */
+/** What the full-screen route takes, in either width. */
 export type FullScreenParams = {
   title: string
   cid: string

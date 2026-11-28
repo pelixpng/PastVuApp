@@ -33,6 +33,7 @@ export const fi = {
     streetViewHiddenText:
       'Googlen ehdot eivät salli Street View -panoraamojen näyttämistä toisen kartan vieressä. Kartta palaa, kun suljet vertailun.',
     markersError: 'Karttamerkkien lataus epäonnistui',
+    locationError: 'Sijainnin määritys epäonnistui',
     searchEmpty: 'Ei tuloksia',
     searchBusy: 'Haku on nyt ruuhkautunut. Yritä uudelleen minuutin kuluttua',
     searchDayLimit: 'Päivittäinen hakuraja on täynnä. Yritä uudelleen huomenna',
@@ -203,12 +204,13 @@ export const fi = {
     github: 'Sovelluksen lähdekoodi GitHubissa',
     privacyPolicy: 'Tietosuojakäytäntö',
     yandexTerms: 'Yandex Mapsin käyttöehdot',
+    osmCopyright: 'OpenStreetMap: tekijät ja lisenssi',
     translationTitle: 'Käännökset',
     translationText:
       'Kommentit ja kuvien kuvaukset kääntää Google-kääntäjä. Konekäännöksessä voi olla virheitä. Googlen ilmoitus:',
     creditsTitle: 'Kiitokset',
     creditsText:
-      'Kuvat ja niiden tiedot tulevat avoimesta PastVu-rajapinnasta. Paikkahaun tarjoaa LocationIQ. Kartat piirtää Google Maps Platform Androidilla ja Apple Maps iOS:llä, valinnaisesti Yandex Maps. Nykypäivän panoraamat tulevat Google Street View’stä. Mustavalkokuvat värittää suoraan laitteessa DDColor-neuroverkko (Kang ym., ICCV 2023, Apache 2.0 -lisenssi).',
+      'Kuvat ja niiden tiedot tulevat avoimesta PastVu-rajapinnasta. Paikkahaun tarjoaa LocationIQ. Kartat piirtää OpenStreetMap (MapLibre), Apple Maps iOS:llä, Google Maps Platform Androidilla tai Yandex Maps – sen mukaan, mikä on valittu asetuksissa. Nykypäivän panoraamat tulevat Google Street View’stä. Mustavalkokuvat värittää suoraan laitteessa DDColor-neuroverkko (Kang ym., ICCV 2023, Apache 2.0 -lisenssi).',
     teamTitle: 'Tiimi',
     teamText: 'Ihmiset, jotka rakensivat ja testasivat sovelluksen.',
     developer: 'Semjon Kuzmin • Kehittäjä',

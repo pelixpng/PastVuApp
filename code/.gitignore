@@ -23,8 +23,12 @@ web-build/
 # Секреты сборки: ключи API и пароли подписи — только локально
 .env
 .env.local
+.env.*
+!.env.example
 android/keystore.properties
 ios/Keys.xcconfig
+*.keystore
+!debug.keystore
 
 # Артефакты сборки локальных Expo-модулей
 modules/**/build/

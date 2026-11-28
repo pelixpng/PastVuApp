@@ -1,6 +1,6 @@
 import { FC } from 'react'
 import { View, TouchableOpacity, Text } from 'react-native'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import { s } from './style'
 
 export type OptionsRadioButton = {

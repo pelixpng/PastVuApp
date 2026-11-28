@@ -1,12 +1,13 @@
-import { FC } from 'react'
+import { FC, memo } from 'react'
 import { Linking, StyleSheet, Text } from 'react-native'
-import { useTheme } from '@react-navigation/native'
-import { observer } from 'mobx-react-lite'
+import { useTheme } from 'expo-router'
 import { UICard } from '../ui/UICards'
 import { Spacer } from '../ui/Spacer'
 import { MyButton } from '../ui/buttons/MyButton'
 import { Links } from '../../constants/links'
 import { TRANSLATION_AVAILABLE } from '../../services/translate'
+import LocaleStore from '../../store/Locale.store'
+import { useStore } from '../../store/Store'
 import { t } from '../../i18n'
 
 /**
@@ -24,7 +25,8 @@ const GOOGLE_DISCLAIMER =
  * Translate does it, link the Cloud Translation site and carry Google's disclaimer. Absent from a
  * build without the translation key, which translates nothing.
  */
-export const TranslationNotice: FC = observer(() => {
+export const TranslationNotice: FC = memo(() => {
+  useStore(LocaleStore)
   const { colors } = useTheme()
   if (!TRANSLATION_AVAILABLE) return null
   return (

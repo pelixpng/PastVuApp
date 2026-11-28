@@ -1,7 +1,7 @@
 import { FC } from 'react'
 import { ActivityIndicator, StyleSheet } from 'react-native'
 import Animated, { FadeOut } from 'react-native-reanimated'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 
 const COVER_OUT = FadeOut.duration(250)
 

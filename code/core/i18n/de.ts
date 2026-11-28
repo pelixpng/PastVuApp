@@ -33,6 +33,7 @@ export const de = {
     streetViewHiddenText:
       'Die Bedingungen von Google erlauben keine Street-View-Panoramen neben einer anderen Karte. Die Karte erscheint wieder, wenn Sie den Vergleich schließen.',
     markersError: 'Kartenmarkierungen konnten nicht geladen werden',
+    locationError: 'Standort konnte nicht ermittelt werden',
     searchEmpty: 'Nichts gefunden',
     searchBusy:
       'Die Suche ist gerade überlastet. Versuchen Sie es in einer Minute erneut',
@@ -205,12 +206,13 @@ export const de = {
     github: 'Quellcode der App auf GitHub',
     privacyPolicy: 'Datenschutzerklärung',
     yandexTerms: 'Nutzungsbedingungen von Yandex Maps',
+    osmCopyright: 'OpenStreetMap: Mitwirkende und Lizenz',
     translationTitle: 'Übersetzung',
     translationText:
       'Kommentare und Fotobeschreibungen übersetzt Google Übersetzer. Maschinelle Übersetzungen können Fehler enthalten. Hinweis von Google:',
     creditsTitle: 'Danksagungen',
     creditsText:
-      'Fotos und ihre Angaben stammen aus der offenen PastVu-API. Die Ortssuche läuft über LocationIQ. Karten werden mit Google Maps Platform auf Android und Apple Maps auf iOS dargestellt, wahlweise mit Yandex Maps. Die Panoramen von heute liefert Google Street View. Schwarzweißfotos koloriert das neuronale Netz DDColor (Kang et al., ICCV 2023, Apache-2.0-Lizenz) direkt auf dem Gerät.',
+      'Fotos und ihre Angaben stammen aus der offenen PastVu-API. Die Ortssuche läuft über LocationIQ. Karten werden mit OpenStreetMap (MapLibre), Apple Maps auf iOS, Google Maps Platform auf Android oder Yandex Maps dargestellt, je nach Auswahl in den Einstellungen. Die Panoramen von heute liefert Google Street View. Schwarzweißfotos koloriert das neuronale Netz DDColor (Kang et al., ICCV 2023, Apache-2.0-Lizenz) direkt auf dem Gerät.',
     teamTitle: 'Team',
     teamText: 'Die Menschen, die die App entwickelt und getestet haben.',
     developer: 'Semjon Kusmin • Entwickler',

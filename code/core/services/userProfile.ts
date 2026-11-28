@@ -1,14 +1,14 @@
-import { action, computed, makeObservable, observable, runInAction } from 'mobx'
 import { Share } from 'react-native'
 import ApiService, { ApiError } from '../api/apiService'
 import { t } from '../i18n'
 import { IComment, Users } from '../types/apiPhotoComment'
 import { UserProfile } from '../types/apiUserProfile'
 import { getRegionPath } from '../utils/getRegionPath'
+import { Store } from '../store/Store'
 
 /**
- * What the phone and tablet profile screens share: loading the profile and serving the user's
- * photos and comments page by page. Each screen keeps its own state in its view model.
+ * The profile's data: loading the profile and serving the user's photos and comments page by page.
+ * The profile screen keeps its own state (the tab, the filter, the lists) in its model.
  */
 
 export type ProfileState =
@@ -238,8 +238,8 @@ export const commentAuthor = (profile: UserProfile): Users => ({
   },
 })
 
-/** What a list footer needs to know about a paged list. */
-export interface PagedListState {
+/** What a list footer needs to know about a paged list; a store, so the footer subscribes to it. */
+export interface PagedListState extends Store {
   readonly loading: boolean
   readonly failed: boolean
   readonly isEmpty: boolean
@@ -247,42 +247,39 @@ export interface PagedListState {
 }
 
 /** A list the API serves in pages; `loadMore` fetches the next one, and retries after a failure. */
-export class PagedList<T extends { key: string }> implements PagedListState {
-  @observable.ref items: T[] = []
-  @observable loading = false
-  @observable failed = false
-  @observable hasMore = true
+export class PagedList<T extends { key: string }> extends Store implements PagedListState {
+  items: T[] = []
+  loading = false
+  failed = false
+  hasMore = true
   private nextPage = 0
 
   constructor(private readonly fetchPage: (page: number) => Promise<Page<T>>) {
-    makeObservable(this)
+    super()
   }
 
   /** Everything is loaded and there is nothing: an empty list, not one still on its way. */
-  @computed
   get isEmpty() {
     return !this.hasMore && this.items.length === 0
   }
 
-  @action.bound
-  async loadMore() {
+  loadMore = async () => {
     if (this.loading || !this.hasMore) return
     this.loading = true
     this.failed = false
+    this.emit()
     try {
       const { items, hasMore } = await this.fetchPage(this.nextPage)
-      runInAction(() => {
-        const known = new Set(this.items.map(item => item.key))
-        this.items = [...this.items, ...items.filter(item => !known.has(item.key))]
-        this.hasMore = hasMore
-        this.nextPage += 1
-        this.loading = false
-      })
+      const known = new Set(this.items.map(item => item.key))
+      this.items = [...this.items, ...items.filter(item => !known.has(item.key))]
+      this.hasMore = hasMore
+      this.nextPage += 1
+      this.loading = false
+      this.emit()
     } catch {
-      runInAction(() => {
-        this.failed = true
-        this.loading = false
-      })
+      this.failed = true
+      this.loading = false
+      this.emit()
     }
   }
 }

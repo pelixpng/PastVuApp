@@ -1,7 +1,6 @@
-import { FC } from 'react'
+import { FC, memo } from 'react'
 import { Image, View, StyleSheet, Text, Linking } from 'react-native'
-import { useTheme } from '@react-navigation/native'
-import { observer } from 'mobx-react-lite'
+import { useTheme } from 'expo-router'
 import { MyButton } from '../ui/buttons/MyButton'
 import { UICard } from '../ui/UICards'
 import { Spacer } from '../ui/Spacer'
@@ -9,15 +8,20 @@ import { TranslationNotice } from '../translate/TranslationNotice'
 import { LinkButtonPair } from './LinkButtonPair'
 import { Links } from '../../constants/links'
 import { formatLongDate, t } from '../../i18n'
+import LocaleStore from '../../store/Locale.store'
+import { useStore } from '../../store/Store'
 
-const APP_VERSION = '2.10.0'
-const RELEASE_DATE = new Date('2026-11-14')
+const APP_VERSION = '2.11.0'
+// The day itself, whatever the time zone: a date string would be read as midnight UTC, the evening
+// before in America.
+const RELEASE_DATE = new Date(2026, 10, 27)
 
 /**
- * The About section, the same on a phone and a tablet. The screen around it supplies the scrolling
+ * The About section, the same in either width. The screen around it supplies the scrolling
  * container and its side margins; `wide` puts related buttons side by side.
  */
-export const AboutContent: FC<{ wide?: boolean }> = observer(({ wide }) => {
+export const AboutContent: FC<{ wide?: boolean }> = memo(({ wide }) => {
+  useStore(LocaleStore)
   const { colors } = useTheme()
   return (
     <>
@@ -73,7 +77,13 @@ export const AboutContent: FC<{ wide?: boolean }> = observer(({ wide }) => {
         <Spacer height={16} />
         <MyButton title={t('about.yandexTerms')} func={() => Linking.openURL(Links.yandexTerms)} />
         <Spacer height={16} />
-        <MyButton title={'DDColor'} func={() => Linking.openURL(Links.ddcolor)} />
+        <MyButton title={t('about.osmCopyright')} func={() => Linking.openURL(Links.osmCopyright)} />
+        <Spacer height={16} />
+        <LinkButtonPair
+          wide={wide}
+          first={{ title: 'MapLibre', url: Links.maplibre }}
+          second={{ title: 'DDColor', url: Links.ddcolor }}
+        />
       </UICard>
       <Spacer height={16} />
       {/* Google's terms: the help says Google Translate translates, with its disclaimer. */}

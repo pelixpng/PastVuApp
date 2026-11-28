@@ -1,5 +1,7 @@
 package expo.modules.windowregion
 
+import android.view.View
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
@@ -13,6 +15,10 @@ import expo.modules.kotlin.modules.ModuleDefinition
  * switch that hides and shows the SurfaceView.
  */
 class WindowRegionModule : Module() {
+  private companion object {
+    const val ATTRIBUTION_MS = 200L
+  }
+
   override fun definition() = ModuleDefinition {
     Name("WindowRegion")
 
@@ -23,5 +29,25 @@ class WindowRegionModule : Module() {
       decorView?.post { decorView.requestLayout() }
       Unit
     }
+
+    // Google's terms want its logo and copyright in sight. Padding would move them, and the camera
+    // with them; these are views of their own inside the map, tagged by Google, and moving them up
+    // (and the logo to `right` from the right edge, the copyright to `left` from the left one, where
+    // given) leaves the map as it is. True once the logo was there to move.
+    AsyncFunction("placeGoogleAttribution") {
+      viewTag: Int, logo: Double, copyright: Double, right: Double?, left: Double? ->
+      val map = appContext.findView<View>(viewTag) ?: return@AsyncFunction false
+      val density = map.resources.displayMetrics.density
+      fun px(points: Double) = (points * density).toFloat()
+      map.findViewWithTag<View>("GoogleCopyrights")?.run {
+        val x = if (left == null) 0f else px(left) - this.left
+        animate().translationX(x).translationY(-px(copyright)).setDuration(ATTRIBUTION_MS).start()
+      }
+      map.findViewWithTag<View>("GoogleWatermark")?.run {
+        val x = if (right == null) 0f else map.width - width - px(right) - this.left
+        animate().translationX(x).translationY(-px(logo)).setDuration(ATTRIBUTION_MS).start()
+        true
+      } ?: false
+    }.runOnQueue(Queues.MAIN)
   }
 }

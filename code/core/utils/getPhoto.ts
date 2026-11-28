@@ -30,18 +30,17 @@ export const saveLocalImage = async (localUri: string): Promise<boolean> => {
 export const savePhoto = async (title: string, file: string) => {
   let localUri: string | undefined
   try {
-    // `file` arrives as `a/b/c/name.jpg?s=<signature>` from the photo endpoint. Taking everything
-    // after the first dot kept the query in the extension, and the media store rejects a file it
-    // cannot type. Drop the query, take the last dot, and keep the name free of path characters.
+    // `file` arrives as `a/b/c/name.jpg?s=<signature>` from the photo endpoint. The extension is
+    // taken from the last dot of the path without its query, `.jpg` if there is none, since the
+    // media store rejects a file it cannot type; the name is kept free of path characters.
     const path = file.split('?')[0]
     const dot = path.lastIndexOf('.')
     const fileExtension = dot > 0 ? path.slice(dot) : '.jpg'
     const safeTitle = (title || 'image').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 15)
     const fileName = `${safeTitle || 'image'}${fileExtension}`
 
-    // `Asset.create` imports from the local filesystem, so the download now runs on both platforms.
-    // The retired `saveToLibraryAsync` accepted a remote URL on iOS, which is why only Android
-    // downloaded here before.
+    // `Asset.create` imports from the local filesystem, so the photo is downloaded first, on both
+    // platforms.
     const download = await FileSystem.downloadAsync(
       `https://img.pastvu.com/a/${file}`,
       `${FileSystem.documentDirectory}${fileName}`,

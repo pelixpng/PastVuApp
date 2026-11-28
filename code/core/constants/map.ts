@@ -105,6 +105,7 @@ const CITY_BY_LANGUAGE: Record<string, Point> = {
 	lv: CITY_BY_COUNTRY.LV,
 	lt: CITY_BY_COUNTRY.LT,
 	sr: CITY_BY_COUNTRY.RS,
+	hr: CITY_BY_COUNTRY.HR,
 	fr: CITY_BY_COUNTRY.FR
 }
 

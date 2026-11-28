@@ -1,6 +1,6 @@
 import { FC, useEffect } from 'react'
 import { Linking, Modal, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, {
   useSharedValue,
@@ -22,14 +22,48 @@ export interface ConfirmationSheetProps {
   link?: { title: string; url: string }
 }
 
-export const ConfirmationSheet: FC<ConfirmationSheetProps> = ({
-  visible,
+/** What the sheet holds, for another sheet to ask with in its own modal (see MapProviderSheet). */
+export const ConfirmationContent: FC<Omit<ConfirmationSheetProps, 'visible'>> = ({
   title,
   confirmText = t('common.delete'),
   cancelText = t('common.cancel'),
   onConfirm,
   onCancel,
   link,
+}) => {
+  const { colors } = useTheme()
+  return (
+    <>
+      <Text style={[s.title, { color: colors.textThird }]}>{title}</Text>
+      {link && (
+        <TouchableOpacity
+          style={s.link}
+          onPress={() => Linking.openURL(link.url)}
+          accessibilityRole="link"
+          activeOpacity={0.7}>
+          <Text style={[s.linkText, { color: colors.basePrimary }]}>{link.title}</Text>
+        </TouchableOpacity>
+      )}
+      <Spacer height={17} />
+      <TouchableOpacity
+        style={[s.button, { backgroundColor: colors.baseFourth }]}
+        onPress={onConfirm}
+        activeOpacity={0.7}>
+        <Text style={[s.confirmText, { color: colors.textFirst }]}>{confirmText}</Text>
+      </TouchableOpacity>
+      <Spacer height={8} />
+      <TouchableOpacity style={s.cancelButton} onPress={onCancel} activeOpacity={0.7}>
+        <Text style={[s.cancelText, { color: colors.textFirst }]}>{cancelText}</Text>
+      </TouchableOpacity>
+    </>
+  )
+}
+
+export const ConfirmationSheet: FC<ConfirmationSheetProps> = ({
+  visible,
+  onConfirm,
+  onCancel,
+  ...content
 }) => {
   const { colors } = useTheme()
   // The app runs edge to edge: without this the system navigation buttons cover Cancel.
@@ -82,27 +116,7 @@ export const ConfirmationSheet: FC<ConfirmationSheetProps> = ({
             { backgroundColor: colors.baseSecond, paddingBottom: bottom + 16 },
             containerStyle,
           ]}>
-          <Text style={[s.title, { color: colors.textThird }]}>{title}</Text>
-          {link && (
-            <TouchableOpacity
-              style={s.link}
-              onPress={() => Linking.openURL(link.url)}
-              accessibilityRole="link"
-              activeOpacity={0.7}>
-              <Text style={[s.linkText, { color: colors.basePrimary }]}>{link.title}</Text>
-            </TouchableOpacity>
-          )}
-          <Spacer height={17} />
-          <TouchableOpacity
-            style={[s.button, { backgroundColor: colors.baseFourth }]}
-            onPress={handleConfirm}
-            activeOpacity={0.7}>
-            <Text style={[s.confirmText, { color: colors.textFirst }]}>{confirmText}</Text>
-          </TouchableOpacity>
-          <Spacer height={8} />
-          <TouchableOpacity style={s.cancelButton} onPress={handleClose} activeOpacity={0.7}>
-            <Text style={[s.cancelText, { color: colors.textFirst }]}>{cancelText}</Text>
-          </TouchableOpacity>
+          <ConfirmationContent {...content} onConfirm={handleConfirm} onCancel={handleClose} />
         </Animated.View>
       </Animated.View>
     </Modal>

@@ -1,16 +1,13 @@
 import { MMKVStorage } from '../storage/mmkv'
-import { action, makeObservable, observable } from 'mobx'
+import { Store } from './Store'
 
-class ThemeStore {
-  @observable selectedTheme = MMKVStorage.get('themeApp') ?? 'system'
-  constructor() {
-    makeObservable(this)
-  }
+class ThemeStore extends Store {
+  selectedTheme = MMKVStorage.get('themeApp') ?? 'system'
 
-  @action.bound
   setTheme = (value: string) => {
     this.selectedTheme = value
     MMKVStorage.set('themeApp', value)
+    this.emit()
   }
 }
 
