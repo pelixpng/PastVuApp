@@ -16,7 +16,7 @@ import type { ViewInstance } from 'react-native'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import type { LensInfo } from 'expo-camera'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import { fitContainer, SnapbackZoom } from 'react-native-zoom-toolkit'
 
 // react-native-view-shot is linked on iOS only. On Android the panorama's WebView draws on the
@@ -111,21 +111,27 @@ type Props = {
   target?: StreetViewTarget | null
   panoramaYear?: number
   /**
-   * `cover` (phone): full-width boxes as tall as the photo's aspect ratio needs, capped at half
-   * the area, so a wide photo is never cropped and only a tall one loses a little top and bottom.
-   * `contain` (tablet): the photo is shown whole, fitted into half of the area at its own aspect
+   * `cover` (narrow window): full-width boxes as tall as the photo's aspect ratio needs, capped at
+   * half the area, so a wide photo is never cropped and only a tall one loses a little top and
+   * bottom.
+   * `contain` (wide pane): the photo is shown whole, fitted into half of the area at its own aspect
    * ratio, so a tall photo gets narrower instead. Either way the "today" box is identical and the
    * pair sits centred on the app background.
    */
   fit?: 'cover' | 'contain'
   /** The old photo's colour version is being made: it dims under a spinner until it is ready. */
   colorizing?: boolean
+  /**
+   * Told the mode the user switches to, so a width change can open then-and-now in it again; the
+   * view keeps its mode itself and reads `initialMode` only once.
+   */
+  onModeChange?: (mode: CompareMode) => void
 }
 
 /**
- * Then-and-now: the historical photo above today's view, which is either the live
- * camera or a Street View panorama. The camera shutter freezes a shot in place of the preview,
- * and Save writes the pair to the gallery as one image. The two boxes are always the same size.
+ * Then-and-now: the historical photo above today's view, which is either the live camera or a
+ * Street View panorama. The camera shutter freezes a shot in place of the preview, and Save writes
+ * the pair to the gallery as one image. The two boxes are always the same size.
  */
 export const CompareView: FC<Props> = ({
   photo,
@@ -134,6 +140,7 @@ export const CompareView: FC<Props> = ({
   panoramaYear,
   fit = 'cover',
   colorizing = false,
+  onModeChange,
 }) => {
   const { bottom } = useSafeAreaInsets()
   const { colors } = useTheme()
@@ -214,6 +221,7 @@ export const CompareView: FC<Props> = ({
   const switchMode = (next: CompareMode) => {
     setMode(next)
     setShot(null)
+    onModeChange?.(next)
   }
 
   // The box both halves share, derived from the photo's aspect ratio.

@@ -1,4 +1,3 @@
-import { action, makeObservable, observable, reaction, runInAction } from 'mobx'
 import AppLocaleModule from '../../modules/app-locale'
 import {
   TRANSLATION_AVAILABLE,
@@ -8,6 +7,7 @@ import {
 } from '../services/translate'
 import LocaleStore, { AppLocale } from './Locale.store'
 import { MMKVStorage } from '../storage/mmkv'
+import { Store } from './Store'
 
 /** How many texts the session keeps the detected language of. */
 const DETECTED_LIMIT = 2000
@@ -79,6 +79,7 @@ const SCRIPTS: Record<AppLocale, RegExp> = {
   et: LATIN,
   lv: LATIN,
   lt: LATIN,
+  hr: LATIN,
   fr: LATIN,
 }
 
@@ -87,6 +88,11 @@ const SCRIPTS: Record<AppLocale, RegExp> = {
  * detectors tell them apart poorly on short texts.
  */
 const SERBO_CROATIAN = new Set(['sr', 'hr', 'bs'])
+
+/** Whether most of the text's letters are Cyrillic, rather than a quoted word or two. */
+const mostlyCyrillic = (text: string) =>
+  (text.match(new RegExp(CYRILLIC, 'g'))?.length ?? 0) >
+  (text.match(new RegExp(LATIN, 'g'))?.length ?? 0)
 
 /** The base code of a language tag, the same for languages a reader of one understands. */
 const comparable = (code: string) => {
@@ -136,36 +142,38 @@ type Loading = { locale: AppLocale; request: number }
 
 /**
  * Translations of comments and of photo titles and descriptions into the app's language, by item
- * id, shared by every screen that shows the item: the phone and tablet posts, news and profiles.
+ * id, shared by every screen that shows the item: the photo's post in either width, news and
+ * profiles.
  *
  * It also tells which texts are in another language, so a translate button shows only where one
  * helps. The language is detected on the device, in batches, and kept for the session for each
  * language the app has run in.
+ *
+ * What it shows depends on the app's language too: it hears every switch from LocaleStore itself
+ * and emits, so a component reading state() needs no subscription to LocaleStore for that.
  */
-class TranslationStore {
+class TranslationStore extends Store {
   /**
    * The settings switch, on unless turned off: off, no translate button or link shows anywhere,
-   * nor any translation, and so the tablet never covers a Yandex map for Google's badge.
+   * nor any translation, and so a wide window's Yandex map is never covered for Google's badge
+   * (see mapCover in MapScreen).
    */
-  @observable enabled = MMKVStorage.get('translation') !== 'no'
+  enabled = MMKVStorage.get('translation') !== 'no'
   /**
    * The detected language of each plain text, by detectionKey; null when it could not be told.
    * Oldest first.
    */
-  private readonly languages = observable.map<string, string | null>()
-  private readonly shown = observable.map<string, Shown>({}, { deep: false })
-  private readonly loading = observable.map<string, Loading>({}, { deep: false })
+  private readonly languages = new Map<string, string | null>()
+  private readonly shown = new Map<string, Shown>()
+  private readonly loading = new Map<string, Loading>()
   /**
    * Items whose last translation failed, with the language it was for and why; the original
    * shows.
    */
-  private readonly failed = observable.map<string, { locale: AppLocale; kind: TranslateFailure }>(
-    {},
-    { deep: false },
-  )
+  private readonly failed = new Map<string, { locale: AppLocale; kind: TranslateFailure }>()
   /**
-   * Texts met while rendering that wait for the next detection batch, by the app's language. Not
-   * observable: render reads the store, and must not change what it observes.
+   * Texts met while rendering that wait for the next detection batch, by the app's language.
+   * Changed without an emit: render reads the store, and must not set off another render.
    */
   private readonly queued = new Map<AppLocale, Set<string>>()
   /** Keys of texts in a batch on its way, so a render meanwhile does not queue them again. */
@@ -177,39 +185,53 @@ class TranslationStore {
   private readonly fetching = new Map<string, Promise<string[]>>()
   /** Counts the wishes, so a result answers only the one still current. */
   private request = 0
+  /** The app's language as last heard from LocaleStore, to tell a switch from its other changes. */
+  private lastLocale = LocaleStore.locale
 
   constructor() {
-    makeObservable(this)
-    // Translations into the old language go back to the original, and switching back later does
-    // not bring them out again unasked.
-    reaction(
-      () => LocaleStore.locale,
-      () =>
-        runInAction(() => {
-          this.shown.clear()
-          this.loading.clear()
-          this.failed.clear()
-        }),
-    )
+    super()
+    // Follows the app's language. Both stores live as long as the app, so the subscription is
+    // never undone.
+    LocaleStore.subscribe(this.localeChanged)
+  }
+
+  /**
+   * Translations into the old language go back to the original, and switching back later does
+   * not bring them out again unasked.
+   */
+  private readonly localeChanged = () => {
+    const locale = LocaleStore.locale
+    if (locale === this.lastLocale) return
+    this.lastLocale = locale
+    this.shown.clear()
+    this.loading.clear()
+    this.failed.clear()
+    // state() and the detection read the language: every item looks again.
+    this.emit()
   }
 
   /**
    * Whether the text (a comment, HTML allowed) is in a language other than the app's: at once when
    * it has none of the letters the app's language is written in, otherwise once its language is
-   * detected. False until then: the first call queues it for detection, and observers render again
-   * once the answer comes.
+   * detected. False until then: the first call queues it for detection, and subscribers render
+   * again once the answer comes.
    */
   differsFromApp(html: string) {
     return this.textDiffers(plainText(html))
   }
 
-  /** A photo needs translating when its title or its description is in another language. */
+  /**
+   * A photo needs translating when its title or its description is in another language. Both are
+   * asked even when the title alone tells: asking is what has a text's language detected, and the
+   * button's press sends the description only once that is known.
+   */
   photoDiffers(title: string, desc?: string | null) {
-    return this.differsFromApp(title) || (!!desc && this.differsFromApp(desc))
+    const titleDiffers = this.differsFromApp(title)
+    const descDiffers = !!desc && this.differsFromApp(desc)
+    return titleDiffers || descDiffers
   }
 
-  @action.bound
-  setEnabled(on: boolean) {
+  setEnabled = (on: boolean) => {
     this.enabled = on
     MMKVStorage.set('translation', on ? 'yes' : 'no')
     // Turned back on, it starts from the originals rather than bringing old translations back.
@@ -218,6 +240,7 @@ class TranslationStore {
       this.loading.clear()
       this.failed.clear()
     }
+    this.emit()
   }
 
   /** What the item shows; a language switch takes every item back to the original. */
@@ -248,15 +271,16 @@ class TranslationStore {
    * Resolves false only when the translation the user is waiting for failed, so the button can
    * say so; a wish called off or overtaken resolves true.
    */
-  @action.bound
-  async toggle(id: string, texts: string[]): Promise<boolean> {
+  toggle = async (id: string, texts: string[]): Promise<boolean> => {
     const state = this.state(id)
     if (state === 'translated') {
       this.shown.delete(id)
+      this.emit()
       return true
     }
     if (state === 'loading') {
       this.loading.delete(id)
+      this.emit()
       return true
     }
     const locale = LocaleStore.locale
@@ -265,28 +289,28 @@ class TranslationStore {
     const known = this.cachedTranslation(key)
     if (known) {
       this.shown.set(id, { locale, texts: known })
+      this.emit()
       return true
     }
     const request = ++this.request
     this.loading.set(id, { locale, request })
+    this.emit()
     try {
       const translated = await this.fetch(key, texts, locale)
-      runInAction(() => {
-        if (!this.stillWanted(id, request)) return
-        this.loading.delete(id)
-        this.shown.set(id, { locale, texts: translated })
-      })
+      if (!this.stillWanted(id, request)) return true
+      this.loading.delete(id)
+      this.shown.set(id, { locale, texts: translated })
+      this.emit()
       return true
     } catch (error) {
-      return runInAction(() => {
-        if (!this.stillWanted(id, request)) return true
-        this.loading.delete(id)
-        this.failed.set(id, {
-          locale,
-          kind: error instanceof TranslateError ? error.kind : 'error',
-        })
-        return false
+      if (!this.stillWanted(id, request)) return true
+      this.loading.delete(id)
+      this.failed.set(id, {
+        locale,
+        kind: error instanceof TranslateError ? error.kind : 'error',
       })
+      this.emit()
+      return false
     }
   }
 
@@ -301,7 +325,10 @@ class TranslationStore {
     const locale = LocaleStore.locale
     if (!SCRIPTS[locale].test(text)) return true
     const language = this.languageOf(text, locale)
-    return !!language && comparable(language) !== comparable(locale)
+    if (!language) return false
+    if (comparable(language) !== comparable(locale)) return true
+    // A Serbian reader reads both alphabets; a Croatian one is offered Serbian in Cyrillic too.
+    return locale === 'hr' && mostlyCyrillic(text)
   }
 
   /** The text's language once detected, null when it could not be told, undefined until then. */
@@ -329,10 +356,9 @@ class TranslationStore {
     const keys = texts.map(text => detectionKey(locale, text))
     keys.forEach(key => this.detecting.add(key))
     const found = await detectLanguages(texts, locale)
-    runInAction(() => {
-      keys.forEach((key, index) => this.rememberLanguage(key, found[index]))
-    })
+    keys.forEach((key, index) => this.rememberLanguage(key, found[index]))
     keys.forEach(key => this.detecting.delete(key))
+    this.emit()
   }
 
   private rememberLanguage(key: string, language: string | null) {

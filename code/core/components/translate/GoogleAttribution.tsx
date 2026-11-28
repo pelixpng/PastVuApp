@@ -1,6 +1,6 @@
 import { FC } from 'react'
 import { Image, StyleSheet } from 'react-native'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 
 const GREY = require('../../../assets/translate/translated-by-google-grey.png')
 const WHITE = require('../../../assets/translate/translated-by-google-white.png')

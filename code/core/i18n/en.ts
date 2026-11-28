@@ -33,6 +33,7 @@ export const en = {
     streetViewHiddenText:
       'Google’s terms don’t allow Street View panoramas next to another map. The map comes back when you close the comparison.',
     markersError: 'Couldn’t load map markers',
+    locationError: 'Couldn’t determine your location',
     searchEmpty: 'Nothing found',
     searchBusy: 'Search is busy right now. Try again in a minute',
     searchDayLimit:
@@ -204,12 +205,13 @@ export const en = {
     github: 'App source on GitHub',
     privacyPolicy: 'Privacy policy',
     yandexTerms: 'Yandex Maps Terms of Use',
+    osmCopyright: 'OpenStreetMap: authors and license',
     translationTitle: 'Translation',
     translationText:
       'Comments and photo descriptions are translated by Google Translate. Machine translation can contain mistakes. Google’s notice:',
     creditsTitle: 'Credits',
     creditsText:
-      'Photos and their details come from the open PastVu API. Place search is powered by LocationIQ. Maps are rendered with Google Maps Platform on Android and Apple Maps on iOS, or optionally Yandex Maps. Today’s panoramas come from Google Street View. Black-and-white photos are colorized right on the device by the DDColor neural network (Kang et al., ICCV 2023, Apache 2.0 license).',
+      'Photos and their details come from the open PastVu API. Place search is powered by LocationIQ. Maps are rendered with OpenStreetMap (MapLibre), Apple Maps on iOS, Google Maps Platform on Android or Yandex Maps, whichever is chosen in the settings. Today’s panoramas come from Google Street View. Black-and-white photos are colorized right on the device by the DDColor neural network (Kang et al., ICCV 2023, Apache 2.0 license).',
     teamTitle: 'Team',
     teamText: 'The people who built and tested the app.',
     developer: 'Semyon Kuzmin • Developer',

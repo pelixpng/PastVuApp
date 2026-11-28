@@ -1,9 +1,9 @@
 import * as Location from 'expo-location'
-import { action, autorun, makeObservable, observable, reaction } from 'mobx'
 import { Alert, Keyboard, Platform } from 'react-native'
 import MapView, { Camera, Region } from 'react-native-maps'
 import { createRef } from 'react'
 import type { YaMapRef } from '@exterio/react-native-yamap-lite'
+import type { CameraRef, MapRef } from '@maplibre/maplibre-react-native'
 import {
 	getClustersPhotosProps,
 	getPhotoListProps,
@@ -20,6 +20,19 @@ import { dedupeMarkers } from '../services/mapMarkers'
 import { t } from '../i18n'
 import { defaultRegion } from '../constants/map'
 import { PlaceSearch } from './PlaceSearch'
+import {
+	MAPLIBRE_ZOOM_OFFSET,
+	OSM_GO_TO_ZOOM_OFFSET,
+	OSM_MAX_ZOOM
+} from '../components/map/osmConstants'
+import { mercatorFromYandexZoom } from '../components/map/yandexZoom'
+import { Store } from './Store'
+
+/**
+ * How long the position is waited for. Without a fix (indoors, location just turned on) Android never
+ * answers the request, and the button would seem to do nothing.
+ */
+const LOCATION_TIMEOUT_MS = 10_000
 
 /** Matches `cameraZoomRange.minCenterCoordinateDistance` on the MapView. */
 const MIN_ALTITUDE = 100
@@ -28,69 +41,107 @@ const MIN_ALTITUDE = 100
 export type MapCamera =
 	| { provider: 'maps'; camera: Camera }
 	| { provider: 'yandex'; lat: number; lon: number; zoom: number }
+	| { provider: 'osm'; lng: number; lat: number; zoom: number }
 
 /**
- * The photo map, shared by the phone and the tablet: the area in view and the years on the slider,
- * both kept between launches, the markers for them, the place search over the map and the camera's
- * moves. The screen's view model keeps what a tapped photo opens.
+ * The photo map, the same in either width: the area in view and the years on the slider, both kept
+ * between launches, the markers for them, the place search over the map and the camera's moves.
+ * What a tapped photo opens is the map screen's (features/map/open.ts).
  */
-export class PhotoMap {
+export class PhotoMap extends Store {
 	readonly mapRef = createRef<MapView>()
 	/** The Yandex map, when that provider is selected; only one of the two refs is mounted. */
 	readonly yamapRef = createRef<YaMapRef>()
-	@observable.ref photoCollection: { markers: MapMarker[] } = { markers: [] }
-	@observable.ref coordinates: Region =
-		MMKVStorage.get('RegionString') ?? defaultRegion()
-	@observable.ref yearsRange: YearsRangeType = MMKVStorage.get(
-		'RangeYears'
-	) ?? [1840, 2000]
+	/** The OpenStreetMap map (MapLibre) and its camera, when that provider is selected. */
+	readonly osmMapRef = createRef<MapRef>()
+	readonly osmCameraRef = createRef<CameraRef>()
+	photoCollection: { markers: MapMarker[] } = { markers: [] }
+	/**
+	 * The location permission, once the map's location button has asked for it: the OpenStreetMap
+	 * map shows the user's position only with it, and would not learn of it otherwise until the tab
+	 * is left and opened again.
+	 */
+	locationGranted = false
+	/** A position is being asked for. */
+	private locating = false
+	coordinates: Region = MMKVStorage.get('RegionString') ?? defaultRegion()
+	yearsRange: YearsRangeType = MMKVStorage.get('RangeYears') ?? [1840, 2000]
 	/** The place search in the field over the map. */
 	readonly placeSearch = new PlaceSearch()
 	/**
-	 * The map's last camera, kept in memory only: when iPhone Duo folds or unfolds, the map built
-	 * again for the other interface, of another shape, starts from it. Started from `coordinates`
-	 * instead, a region fitted into the new shape, the map zoomed out a little on every fold.
+	 * The map's last camera, kept in memory only, for the next map built in this run: another
+	 * provider picked, or the map screen mounted anew. A map of the provider that reported it starts
+	 * from its exact centre and zoom; on Android, Google's map also starts from the camera of the
+	 * provider chosen before it (see mapsCamera). `coordinates` is a box the map would fit into its
+	 * own view, which need not give back the zoom the last map was left at. Set without an emit: a
+	 * map reads it once, when it is built.
 	 */
 	camera: MapCamera | null = null
 	private collectionTimeoutId: ReturnType<typeof setTimeout> | null = null
 	/** Counts the marker requests: only the latest one's answer may reach the map. */
 	private markersRequest = 0
 
-	constructor() {
-		makeObservable(this)
-		// Everything below comes after makeObservable, so it tracks the map's centre and years.
-		autorun(() => {
-			if (!this.coordinates) return
-			if (this.collectionTimeoutId) clearTimeout(this.collectionTimeoutId)
-			// The first request, for the region kept from the last launch, goes out at once: only
-			// the map's moves need to settle first.
-			if (this.markersRequest === 0) {
-				this.getPhotoCollection()
-				return
-			}
-			this.collectionTimeoutId = setTimeout(
-				() => this.getPhotoCollection(),
-				300
-			)
-		})
-		reaction(
-			() => this.yearsRange,
-			() => {
-				this.photoCollection = { markers: [] }
-				this.getPhotoCollection()
-			}
-		)
+	constructor(
+		/** Told after the centre or the years change: the nearby-photos sheet follows them. */
+		private readonly onAreaChange: () => void = () => {}
+	) {
+		super()
+		// The markers of the region kept from the last launch.
+		this.followCoordinates()
 	}
 
-	@action.bound
-	setYearsRange(years: [number, number]) {
+	/**
+	 * Asks for the markers of a new area. It follows `coordinates` alone: it runs once from the
+	 * constructor and then from setCoordinate, the only place they change.
+	 */
+	private followCoordinates() {
+		if (!this.coordinates) return
+		if (this.collectionTimeoutId) clearTimeout(this.collectionTimeoutId)
+		// The first request, for the region kept from the last launch, goes out at once: only
+		// the map's moves need to settle first.
+		if (this.markersRequest === 0) {
+			this.getPhotoCollection()
+			return
+		}
+		this.collectionTimeoutId = setTimeout(() => this.getPhotoCollection(), 300)
+	}
+
+	setYearsRange = (years: [number, number]) => {
+		// Only another array counts as other years: the same one set again changes nothing.
+		const changed = years !== this.yearsRange
 		this.yearsRange = years
 		MMKVStorage.set('RangeYears', years)
+		if (!changed) return
+		// The markers of the old years go, and those of the new ones are asked for at once.
+		this.photoCollection = { markers: [] }
+		this.emit()
+		this.getPhotoCollection()
+		this.onAreaChange()
 	}
 
-	/** The camera for a react-native-maps map to start from, if one of those reported last. */
-	get mapsCamera() {
-		return this.camera?.provider === 'maps' ? this.camera.camera : undefined
+	/**
+	 * The camera for a react-native-maps map to start from: its own, if one of those reported last.
+	 * On Android, after another provider's map, that map's camera: Yandex's zoom levels differ from
+	 * Google's close up (see yandexScale), and MapLibre's are one less (MAPLIBRE_ZOOM_OFFSET).
+	 * Started from `coordinates`, Google fits the whole box into the view, and the box those maps
+	 * report is taller than the view (see regionFromView and regionFromCamera), so the map came up
+	 * further out, the more so the further out and the nearer a pole. Apple's map on iOS takes an
+	 * altitude rather than a zoom, and starts from `coordinates`.
+	 */
+	get mapsCamera(): Camera | undefined {
+		const last = this.camera
+		if (!last) return undefined
+		if (last.provider === 'maps') return last.camera
+		if (Platform.OS !== 'android') return undefined
+		const center =
+			last.provider === 'yandex'
+				? { latitude: last.lat, longitude: last.lon }
+				: { latitude: last.lat, longitude: last.lng }
+		const zoom =
+			last.provider === 'yandex'
+				? mercatorFromYandexZoom(last.zoom, last.lat)
+				: last.zoom + MAPLIBRE_ZOOM_OFFSET
+		return { center, zoom, heading: 0, pitch: 0 }
 	}
 
 	/** The camera for a Yandex map to start from, if one reported last; it goes to the native map. */
@@ -100,25 +151,33 @@ export class PhotoMap {
 		return { lat, lon, zoom }
 	}
 
+	/** The camera for an OpenStreetMap map to start from, if one reported last. */
+	get osmCamera() {
+		if (this.camera?.provider !== 'osm') return undefined
+		const { lng, lat, zoom } = this.camera
+		return { lng, lat, zoom }
+	}
+
+	/** Keeps the camera an OpenStreetMap map reports (see `camera`). */
+	setOsmCamera = (camera: { lng: number; lat: number; zoom: number }) => {
+		this.camera = { provider: 'osm', ...camera }
+	}
+
 	/** Keeps the camera a react-native-maps map reports (see `camera`). */
-	@action.bound
-	setMapsCamera(camera: Camera) {
+	setMapsCamera = (camera: Camera) => {
 		this.camera = { provider: 'maps', camera }
 	}
 
 	/** Keeps the camera a Yandex map reports (see `camera`). */
-	@action.bound
-	setYandexCamera(camera: { lat: number; lon: number; zoom: number }) {
+	setYandexCamera = (camera: { lat: number; lon: number; zoom: number }) => {
 		this.camera = { provider: 'yandex', ...camera }
 	}
 
-	@action.bound
-	setCoordinate(cord: Region) {
+	setCoordinate = (cord: Region) => {
 		const prev = this.coordinates
 		// The map re-emits onRegionChangeComplete with an unchanged region when its view is
-		// reattached (e.g. returning to the tab). `coordinates` is an observable.ref, so assigning an
-		// equal-but-new object still counts as a change and makes the autorun refetch the markers,
-		// which visibly redraws the whole map.
+		// reattached (e.g. returning to the tab). Taking the equal-but-new object would refetch the
+		// markers, which visibly redraws the whole map.
 		if (
 			prev &&
 			prev.latitude === cord.latitude &&
@@ -130,10 +189,13 @@ export class PhotoMap {
 		}
 		this.coordinates = cord
 		MMKVStorage.set('RegionString', this.coordinates)
+		// The screen reads it as the map's starting region.
+		this.emit()
+		this.followCoordinates()
+		this.onAreaChange()
 	}
 
-	@action.bound
-	goToLocation(latitude: number, longitude: number) {
+	goToLocation = (latitude: number, longitude: number) => {
 		Keyboard.dismiss()
 		this.placeSearch.clearResults()
 		const zoomLevel = 16
@@ -159,13 +221,20 @@ export class PhotoMap {
 			)
 			return
 		}
+		if (MapStore.mapProvider === 'osm') {
+			this.osmCameraRef.current?.flyTo({
+				center: [longitude, latitude],
+				zoom: zoomLevel - OSM_GO_TO_ZOOM_OFFSET,
+				duration: 2000
+			})
+			return
+		}
 		if (this.mapRef.current) {
 			this.mapRef.current.animateCamera(camera, { duration: 2000 })
 		}
 	}
 
-	@action.bound
-	async zoomToCluster(latitude: number, longitude: number) {
+	zoomToCluster = async (latitude: number, longitude: number) => {
 		if (MapStore.mapProvider === 'yandex') {
 			const yamap = this.yamapRef.current
 			if (!yamap) return
@@ -178,6 +247,16 @@ export class PhotoMap {
 				500,
 				'SMOOTH'
 			)
+			return
+		}
+		if (MapStore.mapProvider === 'osm') {
+			const zoom = await this.osmMapRef.current?.getZoom()
+			if (zoom === undefined) return
+			this.osmCameraRef.current?.easeTo({
+				center: [longitude, latitude],
+				zoom: Math.min(zoom + 1, OSM_MAX_ZOOM),
+				duration: 500
+			})
 			return
 		}
 		const map = this.mapRef.current
@@ -204,27 +283,48 @@ export class PhotoMap {
 		)
 	}
 
-	@action.bound
-	async getCurrentLocation() {
-		let { status } = await Location.requestForegroundPermissionsAsync()
-		if (status === 'granted') {
-			const lastPosition = await Location.getLastKnownPositionAsync()
-			if (lastPosition) {
-				this.goToLocation(
-					lastPosition.coords.latitude,
-					lastPosition.coords.longitude
-				)
-			} else {
-				const { coords } = await Location.getCurrentPositionAsync({
-					accuracy: Location.Accuracy.Lowest
-				})
-				this.goToLocation(coords.latitude, coords.longitude)
-			}
+	setLocationGranted = (granted: boolean) => {
+		this.locationGranted = granted
+		this.emit()
+	}
+
+	getCurrentLocation = async () => {
+		// Only one at a time: pressed again while it waits, the button does not start another.
+		if (this.locating) return
+		this.locating = true
+		try {
+			const { status } = await Location.requestForegroundPermissionsAsync()
+			this.setLocationGranted(status === 'granted')
+			if (status !== 'granted') return
+			const { coords } =
+				(await Location.getLastKnownPositionAsync()) ?? (await this.waitForPosition())
+			this.goToLocation(coords.latitude, coords.longitude)
+		} catch {
+			// The device cannot tell where it is: no fix indoors, location services off.
+			Alert.alert(t('common.error'), t('map.locationError'))
+		} finally {
+			this.locating = false
 		}
 	}
 
-	@action.bound
-	async getPhotoCollection() {
+	/** The position, or a rejection once it has been waited for long enough. */
+	private waitForPosition = async () => {
+		let timer: ReturnType<typeof setTimeout> | undefined
+		const timeout = new Promise<never>((_, reject) => {
+			timer = setTimeout(() => reject(new Error('No position')), LOCATION_TIMEOUT_MS)
+		})
+		try {
+			// The race settles for both: a position that comes after the timeout is dropped.
+			return await Promise.race([
+				Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Lowest }),
+				timeout
+			])
+		} finally {
+			clearTimeout(timer)
+		}
+	}
+
+	getPhotoCollection = async () => {
 		// While the map moves, an older request may answer after a newer one: its area is gone.
 		const request = ++this.markersRequest
 		try {
@@ -239,10 +339,12 @@ export class PhotoMap {
 				const markers = await ApiService.getPhotosClusters(paramsClustersApi)
 				if (request !== this.markersRequest) return
 				this.photoCollection = { markers: dedupeMarkers(markers) }
+				this.emit()
 				return
 			}
 			if (this.photoCollection.markers.length > MapStore.maxPhotoOnMap) {
 				this.photoCollection = { markers: [] }
+				this.emit()
 			}
 			const params: getPhotoListProps = {
 				latitude: this.coordinates.latitude,
@@ -263,6 +365,7 @@ export class PhotoMap {
 			this.photoCollection = {
 				markers: dedupeMarkers([...this.photoCollection.markers, ...newPhotos])
 			}
+			this.emit()
 		} catch (error) {
 			// Panning offline fails every request on the way: only the last one tells.
 			if (request === this.markersRequest) {

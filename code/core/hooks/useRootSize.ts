@@ -2,8 +2,8 @@ import { Platform, useWindowDimensions } from 'react-native'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
 
 /**
- * The size the app is laid out in, for components shared by the phone and the tablet. Screens of
- * the tablet alone take useSafeAreaFrame directly.
+ * The size the app is laid out in, for components drawn in either width. The wide layout's pane
+ * sizes come from useLayout (features/shell/layout), which takes useSafeAreaFrame directly.
  *
  * Not useWindowDimensions on iOS: React Native refreshes Dimensions there when the device turns,
  * the window is resized or the app comes back to the foreground, but not when the interface turns

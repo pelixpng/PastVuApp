@@ -33,6 +33,7 @@ export const be = {
     streetViewHiddenText:
       'Правілы Google не дазваляюць паказваць панарамы Street View побач з іншай картай. Карта вернецца, калі вы закрыеце параўнанне.',
     markersError: 'Не ўдалося загрузіць меткі на карце',
+    locationError: 'Не ўдалося вызначыць месцазнаходжанне',
     searchEmpty: 'Нічога не знойдзена',
     searchBusy: 'Пошук зараз перагружаны. Паспрабуйце праз хвіліну',
     searchDayLimit: 'Дзённы ліміт пошуку вычарпаны. Паспрабуйце заўтра',
@@ -204,12 +205,13 @@ export const be = {
     github: 'Код праграмы на GitHub',
     privacyPolicy: 'Палітыка канфідэнцыяльнасці',
     yandexTerms: 'Умовы выкарыстання сэрвісу Яндэкс Карты',
+    osmCopyright: 'OpenStreetMap: аўтары і ліцэнзія',
     translationTitle: 'Пераклад',
     translationText:
       'Каментарыі і апісанні фотаздымкаў перакладае Google Перакладчык. У машынным перакладзе магчымыя памылкі. Паведамленне Google:',
     creditsTitle: 'Падзякі',
     creditsText:
-      'Фатаграфіі і іх апісанні паступаюць з адкрытага API PastVu. Пошук месцаў працуе на LocationIQ. Карты паказваюцца праз Google Maps Platform на Android і Apple Maps на iOS, па выбары — праз Яндэкс Карты. Панарамы «як зараз» дае Google Street View. Чорна-белыя фота расфарбоўвае нейрасетка DDColor (Kang і інш., ICCV 2023, ліцэнзія Apache 2.0) проста на прыладзе.',
+      'Фатаграфіі і іх апісанні паступаюць з адкрытага API PastVu. Пошук месцаў працуе на LocationIQ. Карты паказваюцца праз OpenStreetMap (MapLibre), Apple Maps на iOS, Google Maps Platform на Android або Яндэкс Карты — што выбрана ў наладах. Панарамы «як зараз» дае Google Street View. Чорна-белыя фота расфарбоўвае нейрасетка DDColor (Kang і інш., ICCV 2023, ліцэнзія Apache 2.0) проста на прыладзе.',
     teamTitle: 'Каманда',
     teamText: 'Людзі, якія стварылі і тэставалі праграму.',
     developer: 'Сямён Кузьмін • Распрацоўшчык',

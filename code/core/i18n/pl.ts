@@ -33,6 +33,7 @@ export const pl = {
     streetViewHiddenText:
       'Zasady Google nie pozwalają pokazywać panoram Street View obok innej mapy. Mapa wróci, gdy zamkniesz porównanie.',
     markersError: 'Nie udało się wczytać znaczników na mapie',
+    locationError: 'Nie udało się określić lokalizacji',
     searchEmpty: 'Nic nie znaleziono',
     searchBusy: 'Wyszukiwarka jest teraz przeciążona. Spróbuj za minutę',
     searchDayLimit:
@@ -205,12 +206,13 @@ export const pl = {
     github: 'Kod aplikacji na GitHubie',
     privacyPolicy: 'Polityka prywatności',
     yandexTerms: 'Warunki korzystania z Yandex Maps',
+    osmCopyright: 'OpenStreetMap: autorzy i licencja',
     translationTitle: 'Tłumaczenie',
     translationText:
       'Komentarze i opisy zdjęć tłumaczy Tłumacz Google. Tłumaczenie maszynowe może zawierać błędy. Informacja od Google:',
     creditsTitle: 'Podziękowania',
     creditsText:
-      'Zdjęcia i ich opisy pochodzą z otwartego API PastVu. Wyszukiwanie miejsc obsługuje LocationIQ. Mapy są wyświetlane przez Google Maps Platform na Androidzie i Apple Maps na iOS, opcjonalnie przez Yandex Maps. Panoramy „dziś” dostarcza Google Street View. Czarno-białe zdjęcia koloruje bezpośrednio na urządzeniu sieć neuronowa DDColor (Kang i in., ICCV 2023, licencja Apache 2.0).',
+      'Zdjęcia i ich opisy pochodzą z otwartego API PastVu. Wyszukiwanie miejsc obsługuje LocationIQ. Mapy są wyświetlane przez OpenStreetMap (MapLibre), Apple Maps na iOS, Google Maps Platform na Androidzie lub Yandex Maps – zależnie od wyboru w ustawieniach. Panoramy „dziś” dostarcza Google Street View. Czarno-białe zdjęcia koloruje bezpośrednio na urządzeniu sieć neuronowa DDColor (Kang i in., ICCV 2023, licencja Apache 2.0).',
     teamTitle: 'Zespół',
     teamText: 'Ludzie, którzy stworzyli i testowali aplikację.',
     developer: 'Siemion Kuźmin • Deweloper',

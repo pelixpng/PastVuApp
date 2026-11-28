@@ -1,7 +1,7 @@
 import { FC } from 'react'
 import { MaterialIcons } from '../../icons'
 import { View, Text } from 'react-native'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import { UICard } from '../../UICards'
 import { s } from './style'
 import { Spacer } from '../../Spacer'
@@ -12,8 +12,8 @@ type MenuButtonProps = {
   icon: 'mail' | 'info' | 'settings' | 'history'
   onPress?: () => void
   /**
-   * The section shown beside the menu right now, as in the tablet's settings, where the menu stays
-   * on screen next to it. Screen readers announce it as selected; the card looks the same, since
+   * The section shown beside the menu right now, as in a wide window's settings, where the menu
+   * stays on screen next to it. Screen readers announce it as selected; the card looks the same, since
    * the section itself shows beside it. Off by default.
    */
   selected?: boolean

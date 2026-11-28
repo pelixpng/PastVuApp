@@ -1,8 +1,9 @@
-import { FC } from 'react'
+import { FC, memo } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { observer } from 'mobx-react-lite'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import TranslationStore, { TranslationState } from '../../store/Translation.store'
+import LocaleStore from '../../store/Locale.store'
+import { useStore } from '../../store/Store'
 import { GoogleAttribution } from './GoogleAttribution'
 import { t } from '../../i18n'
 
@@ -38,12 +39,20 @@ const label = (state: TranslationState, dayLimit: boolean) => {
  * disabled Pressable lets the touch through, and in a profile the comment's row would open the
  * photo.
  */
-export const TranslateToggle: FC<Props> = observer(({ id, html }) => {
+export const TranslateToggle: FC<Props> = memo(({ id, html }: Props) => {
+  useStore(LocaleStore)
+  // Everything the link shows, as one value: under every comment of a long discussion, only the
+  // links whose state changed render again.
+  const shown = useStore(TranslationStore, store => {
+    const state = store.state(id)
+    if (state === 'original' && !store.differsFromApp(html)) return null
+    return state === 'failed' && store.failure(id) === 'dayLimit' ? 'dayLimit' : state
+  })
   const { colors } = useTheme()
-  const state = TranslationStore.state(id)
-  if (state === 'original' && !TranslationStore.differsFromApp(html)) return null
+  if (shown === null) return null
+  const state: TranslationState = shown === 'dayLimit' ? 'failed' : shown
   const loading = state === 'loading'
-  const dayLimit = TranslationStore.failure(id) === 'dayLimit'
+  const dayLimit = shown === 'dayLimit'
   return (
     <View style={s.row}>
       <Pressable

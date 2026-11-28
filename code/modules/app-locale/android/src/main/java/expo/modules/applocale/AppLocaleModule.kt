@@ -2,6 +2,8 @@ package expo.modules.applocale
 
 import android.content.res.Resources
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.textclassifier.TextClassificationManager
 import android.view.textclassifier.TextClassifier
 import android.view.textclassifier.TextLanguage
@@ -29,6 +31,19 @@ class AppLocaleModule : Module() {
    */
   private val detectionScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+  /**
+   * The languages last asked for, until AppCompat has them: it takes them on the main thread, after
+   * the call returns, and the JS asks for the language right away (a switch to "system").
+   */
+  @Volatile private var requested: LocaleListCompat? = null
+
+  /**
+   * AppCompat's per-app language is set on the main thread, with or without an activity: at
+   * launch the JS may run before there is one, and AppCompat then applies it to the activity to
+   * come.
+   */
+  private val mainHandler = Handler(Looper.getMainLooper())
+
   override fun definition() = ModuleDefinition {
     Name("AppLocale")
 
@@ -41,7 +56,7 @@ class AppLocaleModule : Module() {
     // language right after a switch. An override set from the system's per-app Language screen
     // shows up here too, so it keeps working.
     Function("getSystemLocale") {
-      val applied = AppCompatDelegate.getApplicationLocales()
+      val applied = requested ?: AppCompatDelegate.getApplicationLocales()
       if (!applied.isEmpty) {
         applied[0]?.language
       } else {
@@ -57,8 +72,10 @@ class AppLocaleModule : Module() {
       val locales =
         if (languageTag == null) LocaleListCompat.getEmptyLocaleList()
         else LocaleListCompat.forLanguageTags(languageTag)
-      appContext.activityProvider?.currentActivity?.runOnUiThread {
+      requested = locales
+      mainHandler.post {
         AppCompatDelegate.setApplicationLocales(locales)
+        if (requested === locales) requested = null
       }
     }
 

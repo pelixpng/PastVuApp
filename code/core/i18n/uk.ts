@@ -33,6 +33,7 @@ export const uk = {
     streetViewHiddenText:
       'Правила Google не дозволяють показувати панорами Street View поруч з іншою картою. Карта повернеться, коли ви закриєте порівняння.',
     markersError: 'Не вдалося завантажити мітки на карті',
+    locationError: 'Не вдалося визначити місцезнаходження',
     searchEmpty: 'Нічого не знайдено',
     searchBusy: 'Пошук зараз перевантажений. Спробуйте за хвилину',
     searchDayLimit: 'Денний ліміт пошуку вичерпано. Спробуйте завтра',
@@ -204,12 +205,13 @@ export const uk = {
     github: 'Код застосунку на GitHub',
     privacyPolicy: 'Політика конфіденційності',
     yandexTerms: 'Умови використання сервісу Яндекс Карти',
+    osmCopyright: 'OpenStreetMap: автори та ліцензія',
     translationTitle: 'Переклад',
     translationText:
       'Коментарі та описи фотографій перекладає Google Перекладач. У машинному перекладі можливі помилки. Повідомлення Google:',
     creditsTitle: 'Подяки',
     creditsText:
-      'Фотографії та їхні описи надходять з відкритого API PastVu. Пошук місць працює на LocationIQ. Карти показуються через Google Maps Platform на Android і Apple Maps на iOS, за вибором — через Яндекс Карти. Панорами «як зараз» надає Google Street View. Чорно-білі фото розфарбовує нейромережа DDColor (Kang та ін., ICCV 2023, ліцензія Apache 2.0) просто на пристрої.',
+      'Фотографії та їхні описи надходять з відкритого API PastVu. Пошук місць працює на LocationIQ. Карти показуються через OpenStreetMap (MapLibre), Apple Maps на iOS, Google Maps Platform на Android або Яндекс Карти — що вибрано в налаштуваннях. Панорами «як зараз» надає Google Street View. Чорно-білі фото розфарбовує нейромережа DDColor (Kang та ін., ICCV 2023, ліцензія Apache 2.0) просто на пристрої.',
     teamTitle: 'Команда',
     teamText: 'Люди, які створили й тестували застосунок.',
     developer: 'Семен Кузьмін • Розробник',

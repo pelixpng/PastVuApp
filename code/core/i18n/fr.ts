@@ -33,6 +33,7 @@ export const fr = {
     streetViewHiddenText:
       'Les conditions de Google n’autorisent pas l’affichage des panoramas Street View à côté d’une autre carte. La carte réapparaît lorsque vous fermez la comparaison.',
     markersError: 'Impossible de charger les repères de la carte',
+    locationError: 'Impossible de déterminer la position',
     searchEmpty: 'Aucun résultat',
     searchBusy:
       'La recherche est saturée pour le moment. Réessayez dans une minute',
@@ -205,12 +206,13 @@ export const fr = {
     github: 'Code source de l’application sur GitHub',
     privacyPolicy: 'Politique de confidentialité',
     yandexTerms: 'Conditions d’utilisation de Yandex Maps',
+    osmCopyright: 'OpenStreetMap : contributeurs et licence',
     translationTitle: 'Traduction',
     translationText:
       'Les commentaires et les descriptions des photos sont traduits par Google Traduction. Une traduction automatique peut contenir des erreurs. Avis de Google :',
     creditsTitle: 'Remerciements',
     creditsText:
-      'Les photos et leurs informations proviennent de l’API ouverte de PastVu. La recherche de lieux est assurée par LocationIQ. Les cartes sont affichées avec Google Maps Platform sur Android et Apple Plans sur iOS, ou au choix avec Yandex Maps. Les panoramas d’aujourd’hui viennent de Google Street View. Les photos en noir et blanc sont colorisées directement sur l’appareil par le réseau de neurones DDColor (Kang et al., ICCV 2023, licence Apache 2.0).',
+      'Les photos et leurs informations proviennent de l’API ouverte de PastVu. La recherche de lieux est assurée par LocationIQ. Les cartes sont affichées avec OpenStreetMap (MapLibre), Apple Plans sur iOS, Google Maps Platform sur Android ou Yandex Maps, selon le choix fait dans les réglages. Les panoramas d’aujourd’hui viennent de Google Street View. Les photos en noir et blanc sont colorisées directement sur l’appareil par le réseau de neurones DDColor (Kang et al., ICCV 2023, licence Apache 2.0).',
     teamTitle: 'Équipe',
     teamText: 'Les personnes qui ont conçu et testé l’application.',
     developer: 'Semion Kouzmine • Développeur',

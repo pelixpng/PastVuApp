@@ -1,6 +1,6 @@
 import { FC, useEffect, useState } from 'react'
 import { ActivityIndicator, Image, View, StyleSheet } from 'react-native'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { fitContainer, SnapbackZoom, useImageResolution } from 'react-native-zoom-toolkit'
 import { PhotoUnavailable } from '../ui/PhotoUnavailable'
@@ -35,9 +35,9 @@ interface ImageZoomProps {
   onZoomStart?: () => void
   onZoomEnd?: () => void
   /**
-   * The widest the preview may be, for a photo laid out in a column narrower than the window, as in
-   * the tablet's side panel. Fitted to the window alone, the photo would spill past the column and
-   * the panel would clip its sides. Without it the preview fits the window.
+   * The widest the preview may be, for a photo laid out in a column narrower than the window, as
+   * in a wide window's side pane. Fitted to the window alone, the photo would spill past the column
+   * and the panel would clip its sides. Without it the preview fits the window.
    */
   maxWidth?: number
 }

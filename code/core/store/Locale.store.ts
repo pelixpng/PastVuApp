@@ -1,7 +1,8 @@
-import { action, computed, makeObservable, observable } from 'mobx'
+import { Platform } from 'react-native'
 import { getLocales } from 'expo-localization'
 import { MMKVStorage } from '../storage/mmkv'
 import AppLocaleModule from '../../modules/app-locale'
+import { Store } from './Store'
 
 export const SUPPORTED_LOCALES = [
   'ru',
@@ -17,6 +18,7 @@ export const SUPPORTED_LOCALES = [
   'lv',
   'lt',
   'sr',
+  'hr',
   'fr',
 ] as const
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number]
@@ -47,9 +49,23 @@ const systemLocale = (): AppLocale =>
  */
 const appliedLocale = (): AppLocale => toSupported(getLocales()[0]?.languageCode)
 
+/**
+ * Whether the OS has a per-app language of its own: iOS, and Android from 13. Below that only this
+ * app sets it, through AppCompat, which keeps it across launches by itself (the
+ * AppLocalesMetadataHolderService in the manifest).
+ */
+const osHasAppLanguage = Platform.OS === 'ios' || (Platform.OS === 'android' && Platform.Version >= 33)
+
 const storedPreference = (): LocalePreference => {
   const stored = MMKVStorage.get('locale')
   if (!isPreference(stored)) return 'system'
+  // No other place to change it from: a language that does not match, as when AppCompat has not
+  // got it yet, is applied again rather than given up. (Versions up to 2.10.0 gave it up and
+  // stored 'system' instead, so a choice made there has to be made again.)
+  if (!osHasAppLanguage) {
+    if (stored !== 'system' && stored !== appliedLocale()) AppLocaleModule.setAppLocale(stored)
+    return stored
+  }
   // An explicit choice writes the OS-level language too, so the two normally agree. When they
   // disagree the language was last changed from the system side -- iOS restarts the app for that,
   // so this runs right after -- and the newer choice wins. Without this the stored preference
@@ -59,37 +75,47 @@ const storedPreference = (): LocalePreference => {
   return stored
 }
 
-class LocaleStore {
-  @observable preference: LocalePreference = storedPreference()
-
-  constructor() {
-    makeObservable(this)
-    // Persist the reconciled value so the next launch starts from an agreed state.
-    MMKVStorage.set('locale', this.preference)
-  }
-
+/**
+ * The interface language. `t()` reads it on every call, so a component that translates while
+ * rendering subscribes here (`useStore(LocaleStore)`) to follow a switch in the settings.
+ */
+class LocaleStore extends Store {
+  preference: LocalePreference = storedPreference()
   /**
-   * The language actually used for translations.
+   * The language actually used for translations, worked out when the preference changes: with
+   * `system` it asks the OS, and `t()` reads it for every string.
    *
    * Defaulting to `system` keeps iOS's per-app language setting meaningful: the app ships ru/en
    * localizations, so iOS lists PastVu under Settings with its own Language row, and picking a
    * language there restarts the app. Storing an explicit choice instead would silently win over
    * that row forever.
    */
-  @computed
+  private current: AppLocale = this.resolve()
+
+  constructor() {
+    super()
+    // Persist the reconciled value so the next launch starts from an agreed state.
+    MMKVStorage.set('locale', this.preference)
+  }
+
   get locale(): AppLocale {
+    return this.current
+  }
+
+  private resolve(): AppLocale {
     return this.preference === 'system' ? systemLocale() : this.preference
   }
 
-  @action.bound
-  setLocale(value: string) {
+  setLocale = (value: string) => {
     if (!isPreference(value)) return
-    // The OS side goes first: changing `preference` re-evaluates `locale` synchronously, and that
+    // The OS side goes first: the language is worked out again right below, and with `system` that
     // reads the applied locale back from the platform. Setting it afterwards would have the
     // interface pick up the language that is on its way out.
     AppLocaleModule.setAppLocale(value === 'system' ? null : value)
     this.preference = value
+    this.current = this.resolve()
     MMKVStorage.set('locale', value)
+    this.emit()
   }
 }
 

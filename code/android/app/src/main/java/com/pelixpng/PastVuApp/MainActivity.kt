@@ -41,7 +41,8 @@ class MainActivity : ReactActivity() {
 
   /**
    * Phones stay upright and tablets turn freely. A phone's screen is under 600 dp on its shorter
-   * side, the line at which App.tsx shows the phone's interface (ANDROID_TABLET_MIN_WIDTH).
+   * side, the line below which the app lays out narrow (ANDROID_TABLET_MIN_WIDTH in
+   * features/shell/layout.ts, which has to change with it).
    */
   private fun lockPhonesToPortrait(config: Configuration) {
     val orientation =

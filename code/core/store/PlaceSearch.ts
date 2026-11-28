@@ -1,7 +1,7 @@
-import { action, makeObservable, observable, runInAction } from 'mobx'
 import ApiService, { PlaceSearchError, isAbort } from '../api/apiService'
 import { LocationItem } from '../types/apiPhotoList'
 import LocaleStore, { AppLocale } from './Locale.store'
+import { Store } from './Store'
 
 /** Shorter text, once normalized, searches for nothing: it matches too many places to help. */
 export const MIN_QUERY = 3
@@ -99,18 +99,18 @@ const failureStatus = (error: unknown): PlaceSearchStatus => {
 }
 
 /**
- * The map's place search, shared by the phone and the tablet: the text in the field, the places
+ * The map's place search, the same in either width: the text in the field, the places
  * found for it and how the search went. The text is searched once typing pauses, and an answer
  * for text that has changed since, or that came after the list was cleared, is dropped.
  * LocationIQ's rate limits are kept to by spacing the requests, retrying a refusal for the
  * per-second limit quietly and keeping the answers for the session.
  */
-export class PlaceSearch {
+export class PlaceSearch extends Store {
 	/** The field's text as typed. */
-	@observable query = ''
+	query = ''
 	/** At most SHOWN, best match first. */
-	@observable.ref places: LocationItem[] = []
-	@observable status: PlaceSearchStatus = 'idle'
+	places: LocationItem[] = []
+	status: PlaceSearchStatus = 'idle'
 	/** The debounce, or a wait for MIN_INTERVAL or before a retry. */
 	private timer: ReturnType<typeof setTimeout> | null = null
 	/** Gives the request in flight up after TIMEOUT. */
@@ -124,16 +124,16 @@ export class PlaceSearch {
 	 */
 	private searched = ''
 
-	constructor() {
-		makeObservable(this)
+	/** Emits once, whichever way it goes. */
+	setQuery = (value: string) => {
+		this.query = value
+		this.search(normalizePlaceQuery(value))
+		this.emit()
 	}
 
-	@action.bound
-	setQuery(value: string) {
-		this.query = value
-		const query = normalizePlaceQuery(value)
+	private search(query: string) {
 		if (query.length < MIN_QUERY) {
-			this.clearResults()
+			this.reset()
 			return
 		}
 		const lang = placeSearchLanguage(LocaleStore.locale)
@@ -154,8 +154,13 @@ export class PlaceSearch {
 	}
 
 	/** Empties the list and stops the search under way; the field keeps its text. */
-	@action.bound
-	clearResults() {
+	clearResults = () => {
+		this.reset()
+		this.emit()
+	}
+
+	/** The caller emits. */
+	private reset() {
 		this.cancel()
 		this.searched = ''
 		this.places = []
@@ -173,6 +178,7 @@ export class PlaceSearch {
 		this.controller = null
 	}
 
+	/** The caller emits. */
 	private show(places: LocationItem[]) {
 		this.places = places.slice(0, SHOWN)
 		this.status = places.length ? 'done' : 'empty'
@@ -221,7 +227,8 @@ export class PlaceSearch {
 			])
 			if (request !== this.request) return
 			remember(`${lang}|${query}`, places)
-			runInAction(() => this.show(places))
+			this.show(places)
+			this.emit()
 		} catch (error) {
 			if (request !== this.request) return
 			if (
@@ -237,13 +244,12 @@ export class PlaceSearch {
 			}
 			// Only the timeout's abort is a failure; any other was a cancel.
 			if (isAbort(error) && !timedOut) return
-			runInAction(() => {
-				this.places = []
-				this.status = failureStatus(error)
-				// Not kept as searched, so typing the text again or coming back to the field tries it
-				// again rather than leaving the failure up.
-				this.searched = ''
-			})
+			this.places = []
+			this.status = failureStatus(error)
+			// Not kept as searched, so typing the text again or coming back to the field tries it
+			// again rather than leaving the failure up.
+			this.searched = ''
+			this.emit()
 		} finally {
 			clearTimeout(timeout)
 			// Unless cancelling has already handed these to a newer search.

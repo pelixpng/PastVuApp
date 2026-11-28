@@ -2,7 +2,7 @@ import {
   DarkTheme as NavigationDarkTheme,
   DefaultTheme as NavigationDefaultTheme,
   Theme,
-} from '@react-navigation/native'
+} from 'expo-router'
 import { MapDark, MapLight } from './GoogleMapStyle'
 
 export interface CustomTheme extends Theme {

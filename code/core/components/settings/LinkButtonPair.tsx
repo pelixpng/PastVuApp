@@ -8,7 +8,7 @@ type LinkButton = { title: string; url: string }
 type LinkButtonPairProps = {
   first: LinkButton
   second: LinkButton
-  /** Side by side, sharing the width, where a full-width button would stretch too far (tablet). */
+  /** Side by side, sharing the width, where a full-width button would stretch too far (wide). */
   wide?: boolean
 }
 

@@ -1,0 +1,67 @@
+diff --git a/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/MLRNPackage.kt b/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/MLRNPackage.kt
+index bb43851..3951705 100644
+--- a/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/MLRNPackage.kt
++++ b/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/MLRNPackage.kt
+@@ -78,12 +78,15 @@ class MLRNPackage : BaseReactPackage() {
+         ReactModuleInfoProvider {
+             val moduleInfos: MutableMap<String, ReactModuleInfo> = HashMap()
+ 
++            // PastVu: not at app start. Eagerly, this module started MapLibre (its 10 MB native
++            // library and its cache) at every launch, for users who never open its map; the map view
++            // starts it itself now (MLRNMapViewManager.createViewInstance).
+             moduleInfos[MLRNMapViewModule.NAME] =
+                 ReactModuleInfo(
+                     MLRNMapViewModule.NAME,
+                     MLRNMapViewModule.NAME,
+                     canOverrideExistingModule = false,
+-                    needsEagerInit = true,
++                    needsEagerInit = false,
+                     isCxxModule = false,
+                     isTurboModule = true,
+                 )
+diff --git a/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt b/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt
+index b088909..6d2d2ee 100644
+--- a/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt
++++ b/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt
+@@ -458,6 +458,9 @@ open class MLRNMapView(
+ 
+     override fun onMapReady(mapLibreMap: MapLibreMap) {
+         this.mapLibreMap = mapLibreMap
++        // PastVu: no tiles fetched ahead from lower zoom levels. OpenStreetMap's tile policy counts
++        // fetching anything the user is not looking at as bulk downloading.
++        mapLibreMap.prefetchesTiles = false
+ 
+         val uiSettings = mapLibreMap.uiSettings
+         if (attributionGravity == null) attributionGravity = Gravity.END or Gravity.BOTTOM
+diff --git a/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt b/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt
+index 2179f0b..c8db8ae 100644
+--- a/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt
++++ b/node_modules/@maplibre/maplibre-react-native/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt
+@@ -69,7 +69,12 @@ open class MLRNMapViewManager(
+         parent.removeFeature(index)
+     }
+ 
+-    override fun createViewInstance(themedReactContext: ThemedReactContext): MLRNMapView = MLRNMapView(themedReactContext, options = null)
++    // PastVu: MapLibre must be started before a MapView is built; the module no longer does it at
++    // app start (MLRNPackage). getInstance is idempotent and this runs on the UI thread.
++    override fun createViewInstance(themedReactContext: ThemedReactContext): MLRNMapView {
++        org.maplibre.android.MapLibre.getInstance(themedReactContext.applicationContext)
++        return MLRNMapView(themedReactContext, options = null)
++    }
+ 
+     override fun onDropViewInstance(mapView: MLRNMapView) {
+         val reactTag = mapView.id
+diff --git a/node_modules/@maplibre/maplibre-react-native/ios/components/map-view/MLRNMapView.m b/node_modules/@maplibre/maplibre-react-native/ios/components/map-view/MLRNMapView.m
+index 2221274..9bdc100 100644
+--- a/node_modules/@maplibre/maplibre-react-native/ios/components/map-view/MLRNMapView.m
++++ b/node_modules/@maplibre/maplibre-react-native/ios/components/map-view/MLRNMapView.m
+@@ -25,6 +25,9 @@ @implementation MLRNMapView {
+ - (instancetype)initWithFrame:(CGRect)frame {
+   if (self = [super initWithFrame:frame]) {
+     self.delegate = self;
++    // PastVu: no tiles fetched ahead from lower zoom levels. OpenStreetMap's tile policy counts
++    // fetching anything the user is not looking at as bulk downloading.
++    self.prefetchesTiles = NO;
+ 
+     _pendingInitialLayout = YES;
+     _lastTapPoint = CGPointZero;

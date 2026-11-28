@@ -1,6 +1,6 @@
 {
   "name": "pastvuapp",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "scripts": {
     "start": "expo start --dev-client",
     "android": "expo run:android",
@@ -10,38 +10,34 @@
   },
   "dependencies": {
     "@bacons/apple-targets": "^3.0.2",
+    "@expo/metro-runtime": "~58.0.17",
     "@expo/vector-icons": "^15.0.2",
     "@exterio/react-native-yamap-lite": "^1.0.3",
-    "@miblanchard/react-native-slider": "^2.3.1",
-    "@react-navigation/bottom-tabs": "^7.21.0",
-    "@react-navigation/native": "^7.5.1",
-    "@react-navigation/stack": "^7.12.1",
+    "@maplibre/maplibre-react-native": "11.5.1",
     "expo": "~58.0.21",
     "expo-camera": "~58.0.14",
-    "expo-constants": "~58.0.14",
+    "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.17",
     "expo-file-system": "~58.0.13",
     "expo-font": "~58.0.11",
     "expo-image": "~58.0.18",
     "expo-linear-gradient": "~58.0.3",
+    "expo-linking": "~58.0.17",
     "expo-localization": "~58.0.5",
     "expo-location": "~58.0.20",
     "expo-media-library": "~58.0.13",
+    "expo-navigation-bar": "~58.0.4",
+    "expo-router": "~58.0.32",
     "expo-splash-screen": "~58.0.12",
-    "i18n-js": "^4.5.3",
-    "mobx": "^6.16.1",
-    "mobx-react-lite": "^4.1.1",
+    "expo-status-bar": "~58.0.5",
     "react": "19.3.0",
     "react-native": "0.88.1",
-    "react-native-device-info": "^15.0.2",
-    "react-native-edge-to-edge": "^1.8.2",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-maps": "1.29.11",
     "react-native-mmkv": "^3.3.3",
     "react-native-reanimated": "4.7.1",
-    "react-native-render-html": "^6.3.4",
     "react-native-safe-area-context": "~5.10.1",
-    "react-native-screens": "~4.30.0",
+    "react-native-screens": "~4.30.1",
     "react-native-view-shot": "6.1.1",
     "react-native-webview": "14.0.1",
     "react-native-worklets": "0.13.0",
@@ -49,6 +45,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
+    "@types/geojson": "7946.0.16",
     "@types/react": "~19.3.0",
     "@typescript-eslint/eslint-plugin": "^6.2.1",
     "@typescript-eslint/parser": "^6.2.1",
@@ -82,5 +79,9 @@
         ]
       }
     }
-  }
+  },
+  "overrides": {
+    "react-dom": "19.3.0"
+  },
+  "main": "expo-router/entry"
 }

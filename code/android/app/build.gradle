@@ -107,15 +107,15 @@ android {
         ]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 61
-        versionName "2.10.0"
+        versionCode 62
+        versionName "2.11.0"
 
         // PastVu: phones only (arm64 and 32-bit arm), for every native library, not just React
         // Native's: reactNativeArchitectures in gradle.properties only governs the libraries built
         // from source, while prebuilt ones (ONNX Runtime, Yandex MapKit) would still bring x86.
         ndk { abiFilters(*((findProperty('reactNativeArchitectures') ?: 'armeabi-v7a,arm64-v8a').split(','))) }
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
-        resourceConfigurations += ["b+ru", "b+en", "b+uk", "b+be", "b+pl", "b+de", "b+cs", "b+hu", "b+fi", "b+et", "b+lv", "b+lt", "b+sr", "b+fr"]
+        resourceConfigurations += ["b+ru", "b+en", "b+uk", "b+be", "b+pl", "b+de", "b+cs", "b+hu", "b+fi", "b+et", "b+lv", "b+lt", "b+sr", "b+hr", "b+fr"]
     }
     signingConfigs {
         release {

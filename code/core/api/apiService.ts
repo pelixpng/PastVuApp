@@ -73,10 +73,6 @@ export const isAbort = (error: unknown) =>
 /**
  * Calls a method of the PastVu HTTP API.
  *
- * News, the front-page feed, the region list and news comments used to go over a socket.io
- * connection, because the site itself talks to the server that way and these methods had no HTTP
- * counterpart. They answer over `api2` now, so the whole socket client is gone.
- *
  * The endpoint replies with HTTP 200 even for a method it does not know, describing the failure in
  * the body, so the result is what has to be checked rather than the status.
  */

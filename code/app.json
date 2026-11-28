@@ -2,7 +2,8 @@
   "expo": {
     "name": "PastVu",
     "slug": "PastVuApp",
-    "version": "2.10.0",
+    "scheme": "pastvu",
+    "version": "2.11.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -23,6 +24,7 @@
       "lv": "./locales/lv.json",
       "lt": "./locales/lt.json",
       "sr": "./locales/sr.json",
+      "hr": "./locales/hr.json",
       "fr": "./locales/fr.json"
     },
     "ios": {
@@ -30,7 +32,7 @@
       "requireFullScreen": true,
       "userInterfaceStyle": "automatic",
       "bundleIdentifier": "com.pelixpng.PastVuApp",
-      "buildNumber": "77",
+      "buildNumber": "78",
       "appleTeamId": "989AHJ2KDZ",
       "entitlements": {
         "com.apple.security.application-groups": [
@@ -61,7 +63,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.pelixpng.PastVuApp",
-      "versionCode": 61,
+      "versionCode": 62,
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
@@ -84,7 +86,7 @@
           "android": {
             "minSdkVersion": 28,
             "enableMinifyInReleaseBuilds": true,
-            "extraProguardRules": "# React Native view managers of the Yandex map fork are looked up by name.\n-keep class com.yamaplite.** { *; }\n# MMKV and the app's own Expo modules are called from native/JSI code.\n-keep class com.margelo.** { *; }\n-keep class expo.modules.applocale.** { *; }\n-keep class expo.modules.appkeys.** { *; }\n-keep class expo.modules.screencapture.** { *; }\n-keep class expo.modules.windowregion.** { *; }\n-keep class expo.modules.colorizer.** { *; }\n# ONNX Runtime's Java classes are created and read from its native library.\n-keep class ai.onnxruntime.** { *; }\n# expo-camera is built from source with the barcode and document scanners disabled: their\n# ML Kit references stay in the bytecode but are never reached.\n-dontwarn com.google.mlkit.**\n# WorkManager (pulled in by react-native-maps) creates its Room database and input mergers by\n# reflection at app start. Their library rules keep the classes but not the no-arg constructors,\n# which R8 strips if android.r8.strictFullModeForKeepRules is turned on in gradle.properties.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class * extends androidx.work.InputMerger { <init>(); }",
+            "extraProguardRules": "# React Native view managers of the Yandex map fork are looked up by name.\n-keep class com.yamaplite.** { *; }\n# MMKV and the app's own Expo modules are called from native/JSI code.\n-keep class com.margelo.** { *; }\n-keep class expo.modules.applocale.** { *; }\n-keep class expo.modules.appkeys.** { *; }\n-keep class expo.modules.screencapture.** { *; }\n-keep class expo.modules.windowregion.** { *; }\n-keep class expo.modules.colorizer.** { *; }\n# ONNX Runtime's Java classes are created and read from its native library.\n-keep class ai.onnxruntime.** { *; }\n# expo-camera is built from source with the barcode and document scanners disabled: their\n# ML Kit references stay in the bytecode but are never reached.\n-dontwarn com.google.mlkit.**\n# WorkManager (pulled in by react-native-maps) creates its Room database and input mergers by\n# reflection at app start. Their library rules keep the classes but not the no-arg constructors,\n# which R8 strips if android.r8.strictFullModeForKeepRules is turned on in gradle.properties.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class * extends androidx.work.InputMerger { <init>(); }\n# React Native Gesture Handler finds the setter by name; R8 already dropped it, which loses the delay\n# of a pressed row's highlight in a scrolling list.\n-keep interface com.facebook.react.uimanager.HasChildPressedStateDelay { *; }\n# Exceptions built in C++ by their signature (expo-modules-core, Exceptions.cpp); only the classes\n# are kept by @DoNotStrip.\n-keepclassmembers class expo.modules.kotlin.exception.UnexpectedException { <init>(java.lang.String); }\n-keepclassmembers class expo.modules.kotlin.exception.InvalidArgsNumberException { <init>(int,int,int); }\n-keepclassmembers class expo.modules.kotlin.exception.JavaScriptEvaluateException { <init>(java.lang.String,java.lang.String); }\n# The only strong reference to a listener react-native-screens holds through a WeakReference.\n-keepclassmembers,allowobfuscation class com.swmansion.rnscreens.gamma.stack.header.StackHeaderCoordinatorLayout { *** onHeaderConfigAttached; }\n# Read by name in maplibre-react-native (MLRNMapView).\n-keepclassmembers class org.maplibre.android.maps.renderer.surfaceview.MapLibreSurfaceView { *** detachedListener; *** renderThread; }",
             "buildArchs": [
               "armeabi-v7a",
               "arm64-v8a"
@@ -160,13 +162,16 @@
             "lv",
             "lt",
             "sr",
+            "hr",
             "fr"
           ],
           "allowDynamicLocaleChangesAndroid": true
         }
       ],
       "./plugins/withApiKeys",
-      "expo-font"
+      "expo-font",
+      "expo-status-bar",
+      ["expo-router", { "sitemap": false }]
     ]
   }
 }

@@ -1,4 +1,4 @@
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import { FC, ReactNode } from 'react'
 import {
   AccessibilityState,

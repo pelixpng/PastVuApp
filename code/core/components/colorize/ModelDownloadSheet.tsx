@@ -1,4 +1,4 @@
-import { FC, useEffect } from 'react'
+import { FC, memo, useEffect } from 'react'
 import {
   ActivityIndicator,
   Modal,
@@ -9,8 +9,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native'
-import { observer } from 'mobx-react-lite'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import {
   SafeAreaProvider,
   useSafeAreaInsets
@@ -28,6 +27,8 @@ import ColorizerModel, {
   MODEL_DOWNLOAD,
   SPACE_NEEDED
 } from '../../store/ColorizerModel.store'
+import LocaleStore from '../../store/Locale.store'
+import { useStore } from '../../store/Store'
 import { t } from '../../i18n'
 
 /** Megabytes as iOS shows them (1000², not 1024²), so the figure matches the storage settings. */
@@ -48,22 +49,28 @@ const ALL_ORIENTATIONS: ModalProps['supportedOrientations'] = [
  * missing. Mounted once at the app's root. It can close while downloading: the download goes on,
  * and the palette opens it again with the progress.
  */
-export const ModelDownloadSheet: FC = observer(() => (
-  <Modal
-    visible={ColorizerModel.sheetVisible}
-    transparent
-    animationType="none"
-    // A modal is portrait-only by default on iOS, which would turn a landscape app around.
-    supportedOrientations={ALL_ORIENTATIONS}
-    onRequestClose={ColorizerModel.hideSheet}>
-    {/* A modal is a window of its own, so the sheet measures its own safe area. */}
-    <SafeAreaProvider>
-      <Sheet />
-    </SafeAreaProvider>
-  </Modal>
-))
+export const ModelDownloadSheet: FC = memo(() => {
+  // A selector: the store also emits on every tick of the download, which only the sheet shows.
+  const visible = useStore(ColorizerModel, model => model.sheetVisible)
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="none"
+      // A modal is portrait-only by default on iOS, which would turn a landscape app around.
+      supportedOrientations={ALL_ORIENTATIONS}
+      onRequestClose={ColorizerModel.hideSheet}>
+      {/* A modal is a window of its own, so the sheet measures its own safe area. */}
+      <SafeAreaProvider>
+        <Sheet />
+      </SafeAreaProvider>
+    </Modal>
+  )
+})
 
-const Sheet: FC = observer(() => {
+const Sheet: FC = memo(() => {
+  useStore(ColorizerModel)
+  useStore(LocaleStore)
   const { colors } = useTheme()
   const { bottom } = useSafeAreaInsets()
   const visible = ColorizerModel.sheetVisible

@@ -1,9 +1,10 @@
-import { FC } from 'react'
+import { FC, memo } from 'react'
 import { Alert, View } from 'react-native'
-import { observer } from 'mobx-react-lite'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import { HeaderIconButton } from '../ui/buttons/HeaderIconButton'
 import TranslationStore, { photoTranslationId } from '../../store/Translation.store'
+import LocaleStore from '../../store/Locale.store'
+import { useStore } from '../../store/Store'
 import { t } from '../../i18n'
 
 type Props = {
@@ -17,7 +18,8 @@ type Props = {
 /**
  * Whether the header shows the translate button for this photo: its title or its description is
  * in a language other than the app's. Kept while a translation is on its way, shown or failed, so
- * the way back never disappears. The phone header spaces its buttons by it.
+ * the way back never disappears. The post headers space their buttons by it; a component reading
+ * it subscribes to TranslationStore.
  */
 export const showsTranslateButton = (cid: string | number, title: string, desc?: string | null) =>
   TranslationStore.photoDiffers(title, desc) ||
@@ -28,7 +30,9 @@ export const showsTranslateButton = (cid: string | number, title: string, desc?:
  * next button. Highlighted while the translation is shown; greyed out while it is on its way, as
  * the text itself shows the progress.
  */
-export const TranslateButton: FC<Props> = observer(({ cid, title, desc, gap = 4 }) => {
+export const TranslateButton: FC<Props> = memo(({ cid, title, desc, gap = 4 }: Props) => {
+  useStore(TranslationStore)
+  useStore(LocaleStore)
   const { colors } = useTheme()
   if (!showsTranslateButton(cid, title, desc)) return null
   const id = photoTranslationId(cid)

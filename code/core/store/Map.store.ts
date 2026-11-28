@@ -1,31 +1,35 @@
 import { MMKVStorage } from '../storage/mmkv'
-import { action, makeObservable, observable } from 'mobx'
 import { Platform } from 'react-native'
+import { Store } from './Store'
 
-/** Which SDK draws the map: the platform default, or Yandex MapKit when a key is configured. */
-export type MapProvider = 'apple' | 'google' | 'yandex'
+/**
+ * Which map is drawn: the platform's own, OpenStreetMap (drawn by MapLibre), or Yandex MapKit when
+ * a key is configured.
+ */
+export type MapProvider = 'apple' | 'google' | 'yandex' | 'osm'
 
-export const defaultMapProvider: MapProvider =
-	Platform.OS === 'ios' ? 'apple' : 'google'
+/** The platform's own map: what the app draws until another is picked. */
+const platformMapProvider: MapProvider = Platform.OS === 'ios' ? 'apple' : 'google'
 
-class MapStore {
-	@observable markerType = MMKVStorage.get('markerType') ?? 'new'
-	@observable mapType = MMKVStorage.get('mapType') ?? 'standard'
-	@observable maxPhotoOnMap = MMKVStorage.get('MaxPhoto') ?? 150
-	@observable mapProvider: MapProvider =
-		MMKVStorage.get('mapProvider') ?? defaultMapProvider
+class MapStore extends Store {
+	markerType = MMKVStorage.get('markerType') ?? 'new'
+	mapType = MMKVStorage.get('mapType') ?? 'standard'
+	maxPhotoOnMap = MMKVStorage.get('MaxPhoto') ?? 150
+	mapProvider: MapProvider =
+		MMKVStorage.get('mapProvider') ?? platformMapProvider
 	/**
 	 * The user agreed to what Yandex collects (its terms, 8.1: IP address, device ID, location),
 	 * asked once, when Yandex Maps is first chosen in the settings.
 	 */
-	@observable yandexConsent: boolean = MMKVStorage.get('yandexConsent') === 'yes'
+	yandexConsent: boolean =
+		MMKVStorage.get('yandexConsent') === 'yes'
 
 	constructor() {
-		makeObservable(this)
-		// Yandex picked before 2.7.0 was never asked about: back to the default, so the consent
-		// sheet shows the next time Yandex is chosen.
+		super()
+		// Yandex picked before 2.7.0 was never asked about: back to the platform's map, the default
+		// then, so the consent sheet shows the next time Yandex is chosen.
 		if (this.mapProvider === 'yandex' && !this.yandexConsent) {
-			this.setMapProvider(defaultMapProvider)
+			this.setMapProvider(platformMapProvider)
 		}
 		// Apple Maps has no terrain type, so the option is hidden on iOS and would leave the list
 		// with nothing selected.
@@ -34,35 +38,35 @@ class MapStore {
 		}
 	}
 
-	@action.bound
 	setMapType = (value: string) => {
 		this.mapType = value
 		MMKVStorage.set('mapType', value)
+		this.emit()
 	}
 
-	@action.bound
 	setMapProvider = (value: string) => {
 		this.mapProvider = value as MapProvider
 		MMKVStorage.set('mapProvider', value)
+		this.emit()
 	}
 
-	@action.bound
+	/** Emits through setMapProvider, once both have changed. */
 	acceptYandex = () => {
 		this.yandexConsent = true
 		MMKVStorage.set('yandexConsent', 'yes')
 		this.setMapProvider('yandex')
 	}
 
-	@action.bound
 	setMarkerType = (value: string) => {
 		this.markerType = value
 		MMKVStorage.set('markerType', value)
+		this.emit()
 	}
 
-	@action.bound
 	setMaxPhotoMap = (value: number[]) => {
 		this.maxPhotoOnMap = value[0]
 		MMKVStorage.set('MaxPhoto', value[0])
+		this.emit()
 	}
 }
 

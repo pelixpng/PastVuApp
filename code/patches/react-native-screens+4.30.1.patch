@@ -1,0 +1,76 @@
+diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
+index 68b8d85..8282174 100644
+--- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
++++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
+@@ -1,12 +1,14 @@
+ package com.swmansion.rnscreens
+ 
+ import android.content.Context
++import android.content.res.Configuration
+ import android.graphics.PorterDuff
+ import android.graphics.PorterDuffColorFilter
+ import android.text.TextUtils
+ import android.util.TypedValue
+ import android.view.Gravity
+ import android.view.View.OnClickListener
++import android.widget.ImageButton
+ import android.widget.ImageView
+ import android.widget.TextView
+ import androidx.appcompat.app.ActionBar
+@@ -81,8 +83,8 @@ class ScreenStackHeaderConfig(
+     private var backButtonInCustomView = false
+     private var tintColor = 0
+     private var isAttachedToWindow = false
+-    private val defaultStartInset: Int
+-    private val defaultStartInsetWithNavigation: Int
++    private var defaultStartInset: Int
++    private var defaultStartInsetWithNavigation: Int
+     private val backClickListener =
+         OnClickListener {
+             screenFragment?.let {
+@@ -228,6 +230,37 @@ class ScreenStackHeaderConfig(
+             return null
+         }
+ 
++    // The theme sizes a toolbar by the window: 56 dp high with a 72 dp title keyline on a phone,
++    // 64 dp and 80 dp from 600 dp wide. The activity handles size changes itself, so a header that
++    // outlives one (a foldable unfolding under an open screen) would keep the sizes it was made
++    // with; a toolbar made now reads the new ones.
++    override fun onConfigurationChanged(newConfig: Configuration?) {
++        super.onConfigurationChanged(newConfig)
++        val reference = Toolbar(context)
++        defaultStartInset = reference.contentInsetStart
++        defaultStartInsetWithNavigation = reference.contentInsetStartWithNavigation
++        toolbar.minimumHeight = reference.minimumHeight
++        // The toolbar's buttons are as tall as the bar (its private maxButtonHeight, the same
++        // actionBarSize), and the bar is as tall as they are: the back button gets the new height.
++        backButtonHeight = reference.minimumHeight
++        onUpdate()
++        fitBackButton()
++    }
++
++    // Set once the configuration changes: the height a toolbar's back button has in it.
++    private var backButtonHeight: Int? = null
++
++    private fun fitBackButton() {
++        val target = backButtonHeight ?: return
++        val icon = toolbar.navigationIcon ?: return
++        for (i in 0 until toolbar.childCount) {
++            val child = toolbar.getChildAt(i)
++            if (child is ImageButton && child.drawable === icon && child.layoutParams.height != target) {
++                child.layoutParams = child.layoutParams.apply { height = target }
++            }
++        }
++    }
++
+     fun onUpdate() {
+         val stack = screenStack
+         // A screen that is not in a stack has nothing to configure a header for, and
+@@ -300,6 +333,7 @@ class ScreenStackHeaderConfig(
+         // title. If title isn't set we clear that value few lines below to give more space to custom
+         // center-mounted views.
+         toolbar.updateContentInsets()
++        fitBackButton()
+ 
+         // when setSupportActionBar is called a toolbar wrapper gets initialized that overwrites
+         // navigation click listener. The default behavior set in the wrapper is to call into

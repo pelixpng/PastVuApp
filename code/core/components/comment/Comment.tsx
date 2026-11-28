@@ -1,4 +1,4 @@
-import { FC } from 'react'
+import { FC, memo } from 'react'
 import { Image } from 'expo-image'
 import {
   View,
@@ -9,18 +9,17 @@ import {
   DimensionValue,
   StyleSheet,
 } from 'react-native'
-import { observer } from 'mobx-react-lite'
-import { StackActions, useNavigation, useTheme } from '@react-navigation/native'
-import RenderHTML from 'react-native-render-html'
+import { useTheme } from 'expo-router'
+import { pushTo } from '../../navigation/routes'
 import StandardAvatar from '../../../assets/avatar.png'
+import { HtmlText } from '../ui/HtmlText'
 import { Spacer } from '../ui/Spacer'
 import { IComment, Users } from '../../types/apiPhotoComment'
 import { formatDate } from '../../utils/getTime'
 import TranslationStore, { commentTranslationId } from '../../store/Translation.store'
+import LocaleStore from '../../store/Locale.store'
+import { useStore } from '../../store/Store'
 import { TranslateToggle } from '../translate/TranslateToggle'
-
-/** The profile screen's route: SCREENS.PROFILE in both the phone and the tablet stacks. */
-const PROFILE_ROUTE = 'Profile'
 
 type CommentProps = {
   comment: IComment
@@ -37,25 +36,25 @@ type CommentProps = {
   authorPressable?: boolean
 }
 
-// An observer: the translation comes and goes without the list re-rendering.
-export const Comment: FC<CommentProps> = observer(({
+// Subscribed by itself: the translation comes and goes without the list re-rendering.
+export const Comment: FC<CommentProps> = memo(({
   users,
   comment,
   onLinkPress,
   replyWidth = '100%',
   style,
   authorPressable = true,
-}) => {
+}: CommentProps) => {
+  // The date is spelled out in the app's language.
+  useStore(LocaleStore)
   const { colors } = useTheme()
-  const navigation = useNavigation()
   // Pushed, not navigated: from a profile's photo, a commenter opens a second profile on top.
-  const openProfile = () => {
-    navigation.dispatch(StackActions.push(PROFILE_ROUTE, { login: comment.user }))
-  }
+  const openProfile = () => pushTo('Profile', { login: comment.user })
   const translationId = commentTranslationId(comment.cid)
-  // Only while the translation is shown, and only into the app's current language.
-  const translated = TranslationStore.translation(translationId)?.[0]
-  const commentHtml = { html: `<p>${translated ?? comment.txt}</p>` }
+  // Only while the translation is shown, and only into the app's current language. A selector, so
+  // another comment's translation does not render this one again.
+  const translated = useStore(TranslationStore, store => store.translation(translationId)?.[0])
+  const commentHtml = `<p>${translated ?? comment.txt}</p>`
   const date = formatDate(comment.stamp)
   const uri = users?.[comment.user]?.avatar
   return (
@@ -83,8 +82,8 @@ export const Comment: FC<CommentProps> = observer(({
           <Spacer width={5} />
           <Text style={[s.dateText, { color: colors.textThird }]}>{date}</Text>
         </Text>
-        <RenderHTML
-          source={commentHtml}
+        <HtmlText
+          html={commentHtml}
           baseStyle={{
             fontSize: 13,
             lineHeight: 20,
@@ -96,11 +95,7 @@ export const Comment: FC<CommentProps> = observer(({
               textDecorationLine: 'underline',
             },
           }}
-          renderersProps={{
-            a: {
-              onPress: (_, href) => onLinkPress?.(href),
-            },
-          }}
+          onLinkPress={onLinkPress}
         />
         <TranslateToggle id={translationId} html={comment.txt} />
       </View>

@@ -1,7 +1,7 @@
-import { action, computed, makeObservable, observable, runInAction } from 'mobx'
 import { Platform } from 'react-native'
 import * as FileSystem from 'expo-file-system/legacy'
 import Colorizer from '../../modules/colorizer'
+import { Store } from './Store'
 
 /**
  * The colorization model, DDColor-L: too big to ship in the app, so it is downloaded on the first
@@ -37,38 +37,38 @@ export type ModelFailure = 'network' | 'space' | 'install'
 
 const ZIP_PATH = `${FileSystem.cacheDirectory}colorizer-model.download`
 
-class ColorizerModelStore {
-  @observable phase: ModelPhase = 'missing'
-  @observable failure: ModelFailure | null = null
-  /** 0...1 of the download. */
-  @observable progress = 0
+class ColorizerModelStore extends Store {
+  phase: ModelPhase = 'missing'
+  failure: ModelFailure | null = null
+  /**
+   * 0...1 of the download. Changes many times a second while it runs: a component that shows only
+   * the phase or the sheet subscribes with a selector.
+   */
+  progress = 0
   /** The download sheet; it can close while the download carries on. */
-  @observable sheetVisible = false
+  sheetVisible = false
 
   private download: FileSystem.DownloadResumable | null = null
   /** Bumped by cancel(), so a run that was stopped leaves the state alone when it unwinds. */
   private run = 0
 
   constructor() {
-    makeObservable(this)
+    super()
     // Without the native module (Expo Go, web) there is nothing to colour with: it stays missing.
     this.phase = Colorizer?.isModelInstalled() ? 'ready' : 'missing'
   }
 
-  @computed
   get isReady() {
     return this.phase === 'ready'
   }
 
   /** A downloaded model on this device, which settings offer to delete. */
-  @computed
   get isInstalled() {
     return !!Colorizer && this.phase === 'ready'
   }
 
   /** Frees the space; the next palette press offers the download again. */
-  @action.bound
-  async remove() {
+  remove = async () => {
     if (!Colorizer || this.phase !== 'ready') return
     try {
       await Colorizer.removeModel()
@@ -77,28 +77,26 @@ class ColorizerModelStore {
     }
     // Whatever is left over, the app treats the model as gone from now on, as the native side does
     // after a failed removal: it only counts a complete model.
-    runInAction(() => {
-      this.phase = Colorizer!.isModelInstalled() ? 'ready' : 'missing'
-    })
+    this.phase = Colorizer!.isModelInstalled() ? 'ready' : 'missing'
+    this.emit()
   }
 
-  @action.bound
-  showSheet() {
+  showSheet = () => {
     this.sheetVisible = true
+    this.emit()
   }
 
-  @action.bound
-  hideSheet() {
+  hideSheet = () => {
     this.sheetVisible = false
     // A finished or failed state has been seen; the next time the sheet opens fresh.
     if (this.phase === 'failed') {
       this.phase = 'missing'
       this.failure = null
     }
+    this.emit()
   }
 
-  @action.bound
-  async start() {
+  start = async () => {
     // No native module: the model could not be installed, so it is not downloaded either.
     if (!Colorizer) return
     if (this.phase === 'downloading' || this.phase === 'installing' || this.phase === 'ready') return
@@ -106,6 +104,7 @@ class ColorizerModelStore {
     this.phase = 'downloading'
     this.failure = null
     this.progress = 0
+    this.emit()
     try {
       const free = await FileSystem.getFreeDiskStorageAsync()
       if (run !== this.run) return
@@ -121,9 +120,8 @@ class ColorizerModelStore {
         {},
         ({ totalBytesWritten, totalBytesExpectedToWrite }) => {
           const total = totalBytesExpectedToWrite > 0 ? totalBytesExpectedToWrite : MODEL_DOWNLOAD.bytes
-          runInAction(() => {
-            this.progress = Math.min(1, totalBytesWritten / total)
-          })
+          this.progress = Math.min(1, totalBytesWritten / total)
+          this.emit()
         },
       )
       this.download = download
@@ -136,10 +134,9 @@ class ColorizerModelStore {
         this.fail('network')
         return
       }
-      runInAction(() => {
-        this.phase = 'installing'
-        this.progress = 1
-      })
+      this.phase = 'installing'
+      this.progress = 1
+      this.emit()
       try {
         await Colorizer!.installModel(result.uri, MODEL_DOWNLOAD.sha256)
       } catch (error) {
@@ -147,9 +144,8 @@ class ColorizerModelStore {
         this.fail('install')
         return
       }
-      runInAction(() => {
-        this.phase = 'ready'
-      })
+      this.phase = 'ready'
+      this.emit()
     } catch (error) {
       if (run !== this.run) return // cancelled meanwhile
       console.error('colorizer model download failed', error)
@@ -159,21 +155,21 @@ class ColorizerModelStore {
     }
   }
 
-  @action.bound
-  async cancel() {
+  cancel = async () => {
     const download = this.download
     this.download = null
     this.run++
     this.phase = 'missing'
     this.progress = 0
+    this.emit()
     if (download) await download.cancelAsync().catch(() => undefined)
     await FileSystem.deleteAsync(ZIP_PATH, { idempotent: true })
   }
 
-  @action
   private fail(failure: ModelFailure) {
     this.phase = 'failed'
     this.failure = failure
+    this.emit()
   }
 }
 

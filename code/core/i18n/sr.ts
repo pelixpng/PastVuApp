@@ -33,6 +33,7 @@ export const sr = {
     streetViewHiddenText:
       'Правила компаније Google не дозвољавају приказ Street View панорама поред друге мапе. Мапа ће се вратити када затворите поређење.',
     markersError: 'Није успело учитавање ознака на мапи',
+    locationError: 'Није успело одређивање локације',
     searchEmpty: 'Ништа није пронађено',
     searchBusy: 'Претрага је тренутно преоптерећена. Покушајте за минут',
     searchDayLimit: 'Дневни лимит претраге је исцрпљен. Покушајте сутра',
@@ -204,12 +205,13 @@ export const sr = {
     github: 'Код апликације на GitHub-у',
     privacyPolicy: 'Политика приватности',
     yandexTerms: 'Услови коришћења Yandex Maps',
+    osmCopyright: 'OpenStreetMap: аутори и лиценца',
     translationTitle: 'Превод',
     translationText:
       'Коментаре и описе фотографија преводи Google преводилац. Машински превод може да садржи грешке. Обавештење компаније Google:',
     creditsTitle: 'Захвалнице',
     creditsText:
-      'Фотографије и њихови подаци долазе из отвореног PastVu API-ја. Претрагу места покреће LocationIQ. Мапе се приказују преко Google Maps Platform на Android-у и Apple Maps на iOS-у, по избору преко Yandex мапа. Данашње панораме даје Google Street View. Црно-беле фотографије директно на уређају боји неуронска мрежа DDColor (Kang и др., ICCV 2023, лиценца Apache 2.0).',
+      'Фотографије и њихови подаци долазе из отвореног PastVu API-ја. Претрагу места покреће LocationIQ. Мапе се приказују преко OpenStreetMap-а (MapLibre), Apple Maps на iOS-у, Google Maps Platform на Android-у или Yandex мапа, према избору у подешавањима. Данашње панораме даје Google Street View. Црно-беле фотографије директно на уређају боји неуронска мрежа DDColor (Kang и др., ICCV 2023, лиценца Apache 2.0).',
     teamTitle: 'Тим',
     teamText: 'Људи који су направили и тестирали апликацију.',
     developer: 'Семјон Кузмин • Програмер',

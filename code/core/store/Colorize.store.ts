@@ -1,4 +1,3 @@
-import { action, makeObservable, observable, runInAction } from 'mobx'
 import { Alert } from 'react-native'
 import {
   colorizePhoto,
@@ -9,6 +8,15 @@ import {
 import { MMKVStorage } from '../storage/mmkv'
 import { t } from '../i18n'
 import ColorizerModel from './ColorizerModel.store'
+import { Store } from './Store'
+
+/** The map without the key, as a new Map: the store replaces its maps, never edits them. */
+const without = <V>(map: ReadonlyMap<string, V>, key: string): ReadonlyMap<string, V> => {
+  if (!map.has(key)) return map
+  const next = new Map(map)
+  next.delete(key)
+  return next
+}
 
 /**
  * Colour versions of photos, by photo cid, shared by every screen with the palette button: the
@@ -17,24 +25,20 @@ import ColorizerModel from './ColorizerModel.store'
  *
  * The colour versions carry an "AI" mark, unless it is switched off in settings.
  */
-class ColorizeStore {
+class ColorizeStore extends Store {
   /** Local file of each photo's colour version, while it is switched on. */
-  readonly results = observable.map<string, string>()
+  results: ReadonlyMap<string, string> = new Map()
   /**
    * A copy of each colour version with the "AI COLORIZATION" mark, shown and saved while the mark
    * is on. The clean files in `results` are kept for when it is switched off.
    */
-  readonly watermarked = observable.map<string, string>()
+  watermarked: ReadonlyMap<string, string> = new Map()
   /** Photos being coloured right now. */
-  readonly running = observable.set<string>()
+  running: ReadonlySet<string> = new Set()
   /** Whether each checked photo is black and white; the palette button shows only on those. */
-  readonly monochrome = observable.map<string, boolean>()
+  monochrome: ReadonlyMap<string, boolean> = new Map()
   /** The setting: the "AI" mark on coloured photos. On unless switched off. */
-  @observable watermark = MMKVStorage.get('aiWatermark') !== 'no'
-
-  constructor() {
-    makeObservable(this)
-  }
+  watermark = MMKVStorage.get('aiWatermark') !== 'no'
 
   /**
    * Whether the palette button belongs on this photo: a black-and-white one, or one coloured
@@ -51,7 +55,8 @@ class ColorizeStore {
     this.checking.add(cid)
     const monochrome = await isMonochromePhoto(thumbnail).catch(() => true)
     this.checking.delete(cid)
-    runInAction(() => this.monochrome.set(cid, monochrome))
+    this.monochrome = new Map(this.monochrome).set(cid, monochrome)
+    this.emit()
   }
 
   /** Photos being checked right now, so one opened twice in a row is not downloaded twice. */
@@ -80,22 +85,22 @@ class ColorizeStore {
   }
 
   /** The settings switch; switched on, it marks the photos already coloured in the background. */
-  @action.bound
-  setWatermark(on: boolean) {
+  setWatermark = (on: boolean) => {
     this.watermark = on
     MMKVStorage.set('aiWatermark', on ? 'yes' : 'no')
+    this.emit()
     if (on) this.markMissing()
   }
 
   /** The palette button: colours the photo from its original, or goes back to the original. */
-  @action.bound
-  async toggle(cid: string, original: string) {
+  toggle = async (cid: string, original: string) => {
     if (this.running.has(cid)) return
     const current = this.results.get(cid)
     if (current) {
       const marked = this.watermarked.get(cid)
-      this.results.delete(cid)
-      this.watermarked.delete(cid)
+      this.results = without(this.results, cid)
+      this.watermarked = without(this.watermarked, cid)
+      this.emit()
       discardColorized(current)
       if (marked) discardColorized(marked)
       return
@@ -105,7 +110,8 @@ class ColorizeStore {
       ColorizerModel.showSheet()
       return
     }
-    this.running.add(cid)
+    this.running = new Set(this.running).add(cid)
+    this.emit()
     try {
       const uri = await colorizePhoto(original)
       let marked: string | undefined
@@ -117,15 +123,16 @@ class ColorizeStore {
           throw error
         })
       }
-      runInAction(() => {
-        this.results.set(cid, uri)
-        if (marked) this.watermarked.set(cid, marked)
-      })
+      this.results = new Map(this.results).set(cid, uri)
+      if (marked) this.watermarked = new Map(this.watermarked).set(cid, marked)
     } catch (error) {
       console.error('colorize failed', error)
       Alert.alert(t('common.error'), t('colorize.error'))
     } finally {
-      runInAction(() => this.running.delete(cid))
+      const running = new Set(this.running)
+      running.delete(cid)
+      this.running = running
+      this.emit()
     }
   }
 
@@ -163,14 +170,13 @@ class ColorizeStore {
           failed.add(uri)
           continue
         }
-        runInAction(() => {
-          // Switched off or coloured anew meanwhile: nothing would show this copy.
-          if (this.results.get(cid) === uri && !this.watermarked.has(cid)) {
-            this.watermarked.set(cid, marked)
-          } else {
-            discardColorized(marked)
-          }
-        })
+        // Switched off or coloured anew meanwhile: nothing would show this copy.
+        if (this.results.get(cid) === uri && !this.watermarked.has(cid)) {
+          this.watermarked = new Map(this.watermarked).set(cid, marked)
+          this.emit()
+        } else {
+          discardColorized(marked)
+        }
       }
     } finally {
       this.markingMissing = false

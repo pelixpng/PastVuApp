@@ -1,6 +1,6 @@
 import { FC, useEffect, useState } from 'react'
 import { View, TouchableOpacity, StyleSheet, LayoutChangeEvent } from 'react-native'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import Animated, {
   useSharedValue,
   useAnimatedStyle,

@@ -1,21 +1,27 @@
 import { YaMap, Marker, YaMapRef } from '@exterio/react-native-yamap-lite'
 import { LayoutChangeEvent, PixelRatio, StyleSheet, View } from 'react-native'
 import { RefObject, useEffect, useRef, useState } from 'react'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import { Region } from 'react-native-maps'
 import { MapMarker } from '../../types/apiPhotoList'
 import { markerKey } from '../../services/mapMarkers'
-import { getZoom } from '../../utils/getMapData'
 import { initYandexMaps } from '../../services/yandexMaps'
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'
 import { useRootSize } from '../../hooks/useRootSize'
+import { yandexFromMercatorZoom, yandexScale } from './yandexZoom'
+import { AttributionCorner } from './attribution'
 
 const TILE_SIZE = 256
-/** Just clear of the years slider on phones, in points. */
+/** Just clear of the years slider in a narrow window, in points. */
 const PHONE_LOGO_BOTTOM = 86
-/** The furthest out the map zooms, by the interface shown, which a foldable can change (App.tsx). */
-const minZoom = (isTablet?: boolean) => (isTablet ? 5 : 4)
+/**
+ * The furthest out the map zooms, by the width shown, which a foldable changes on the living map
+ * (see isWideWindow in features/shell/layout.ts).
+ */
+const minZoom = (wide?: boolean) => (wide ? 5 : 4)
 const RADIANS_PER_DEGREE = Math.PI / 180
+/** The logo's distance from the left edge, and what MapKit adds to a logo's padding by itself, in points. */
+const LOGO_EDGE = 16
+const LOGO_MARGIN = 8
 
 type CameraPosition = {
 	nativeEvent: {
@@ -80,25 +86,26 @@ const fittedLatitudeDelta = (
 
 /**
  * The camera as the react-native-maps region the rest of the app thinks in: Yandex reports a zoom
- * level, not deltas.
+ * level, not deltas, and close up its levels are not the Mercator ones (see yandexScale). Taken for
+ * those, the box was narrower than the view north of 55° (in Murmansk by over a third, no markers
+ * along the edges) and wider south of it.
  *
  * latitudeDelta never drops below longitudeDelta. That square box already covers any view wider
  * than tall, so on a landscape map latitudeDelta equals longitudeDelta at every latitude. A view
- * taller than its width, as on a tablet in portrait, needs the fitted span, or no markers would be
- * fetched for bands along its top and bottom edges nearer the equator than about 46° (11-inch
- * iPad). The phone keeps the square box (`fitHeight` off): its map is about twice as tall as wide,
- * and getZoom reads latitudeDelta for the zoom level the server clusters at, so a fitted span would
- * move that level for most of the world.
+ * taller than its width needs the fitted span, or no markers would be fetched for bands along its
+ * top and bottom edges: on a tablet in portrait nearer the equator than about 46° (11-inch iPad),
+ * and in the narrow window, whose map is about twice as tall as wide, almost everywhere (in New
+ * York, a fifth of the map along the top and along the bottom of a Pixel Fold's cover display). The
+ * fitted span is about the one Google's and OpenStreetMap's maps report for the same view, so
+ * getZoom, which reads latitudeDelta for the zoom level the server clusters at, asks for the level
+ * those maps ask for.
  */
-const regionFromCamera = (
-	camera: Camera,
-	size: Size,
-	fitHeight: boolean
-): Region => {
-	const degreePerTile = 360 / Math.pow(2, camera.zoom)
+const regionFromCamera = (camera: Camera, size: Size): Region => {
+	const degreePerTile =
+		(360 / Math.pow(2, camera.zoom)) * yandexScale(camera.zoom, camera.lat)
 	const longitudeDelta = degreePerTile * (size.width / TILE_SIZE)
 	const latitudeDelta =
-		fitHeight && size.width > 0 && size.height > 0
+		size.width > 0 && size.height > 0
 			? Math.max(
 					longitudeDelta,
 					fittedLatitudeDelta(
@@ -116,13 +123,37 @@ const regionFromCamera = (
 	}
 }
 
+/**
+ * The zoom at which a map `width` points wide spans the region's longitudeDelta: where a map with
+ * no camera of its own starts (a launch, or the first Yandex map after another provider's). Every
+ * map reports that span exactly, so the view carries over. Not getZoom: it reads the latitude span,
+ * which each map measures its own way, and rounds to the server's cluster levels, so the map came
+ * up as much as a level and a half off the view it was to show.
+ */
+const zoomForRegion = (region: Region, width: number, wide?: boolean) => {
+	// Google on Android reports a view across the 180th meridian with a negative width.
+	const span =
+		region.longitudeDelta > 0
+			? Math.min(region.longitudeDelta, 360)
+			: region.longitudeDelta + 360
+	if (!(span > 0) || !(width > 0)) return minZoom(wide)
+	return Math.max(
+		yandexFromMercatorZoom(
+			Math.log2((360 * width) / (TILE_SIZE * span)),
+			region.latitude
+		),
+		minZoom(wide)
+	)
+}
+
 type Props = {
 	mapRef: RefObject<YaMapRef | null>
 	markers: MapMarker[]
 	initialRegion: Region
 	/**
-	 * Where a map built again in this session starts instead of `initialRegion`, as an exact zoom:
-	 * after iPhone Duo folds or unfolds, getZoom would round the region's span to another level.
+	 * Where a map built again in this session starts instead of `initialRegion`, at its exact zoom
+	 * (see PhotoMap.camera). From the region, the zoom is worked out again from its span and the root
+	 * view's width (see zoomForRegion), which need not give back the zoom the map was left at.
 	 */
 	initialCamera?: Camera
 	onRegionChangeComplete: (region: Region) => void
@@ -130,13 +161,16 @@ type Props = {
 	onCameraChange?: (camera: Camera) => void
 	onShowPhoto: (cid: string, title: string) => void
 	onGoToLocation: (lat: number, lng: number) => void
-	isTablet?: boolean
+	/** The wide layout's map, with the panel in the left column. */
+	wide?: boolean
 	/**
-	 * How far up from the map's bottom edge something covers it, in points, when that is more than
-	 * the years slider (and the tab bar under it on tablets): the nearby-photos sheet. The logo goes
-	 * just above it.
+	 * How far up from the map's bottom edge something covers it, in points: its panel, or the
+	 * nearby-photos sheet. Without it, the years slider does (iPhone Duo's cover display). The logo
+	 * goes just above it.
 	 */
 	bottomInset?: number
+	/** The map's free bottom-right corner: the logo goes there instead. */
+	attributionCorner?: AttributionCorner
 }
 
 /**
@@ -161,32 +195,28 @@ export const YandexMaps = ({
 	onCameraChange,
 	onShowPhoto,
 	onGoToLocation,
-	isTablet,
-	bottomInset
+	wide,
+	bottomInset,
+	attributionCorner
 }: Props) => {
 	const { names } = useTheme()
 	// Not useWindowDimensions: on iOS it can keep the size from before a turn (see
 	// core/hooks/useRootSize). Neither source this reads changes with the keyboard, so a change
 	// means the space for the map changed.
 	const root = useRootSize()
-	const tabBarHeight = useBottomTabBarHeight()
-	// Yandex's terms require the logo to stay visible. The years slider covers the bottom of the map,
-	// so the logo is lifted above it: just above the slider, which on tablets sits on top of
-	// the tab bar in the bottom-left corner, where the map runs underneath the bar. MapKit measures the
-	// logo padding in physical pixels on both platforms, not in points.
+	// Yandex's terms require the logo to stay visible. The map's panel covers its bottom, in a wide
+	// window the bottom-left corner, so the logo is lifted just above it. MapKit measures the logo
+	// padding in physical pixels on both platforms, not in points.
 	const toNative = (points: number) =>
 		Math.round(PixelRatio.getPixelSizeForLayoutSize(points))
 	const logoPadding = {
-		vertical: toNative(
-			bottomInset ??
-				(isTablet ? tabBarHeight + PHONE_LOGO_BOTTOM : PHONE_LOGO_BOTTOM)
-		),
+		vertical: toNative(attributionCorner?.bottom ?? bottomInset ?? PHONE_LOGO_BOTTOM),
 		// MapKit adds its own margin on top of the padding; 8 lands the logo 16 pt from the edge.
-		horizontal: toNative(8)
+		horizontal: toNative((attributionCorner?.right ?? LOGO_EDGE) - LOGO_MARGIN)
 	}
 	const logoPosition = {
 		vertical: 'bottom' as const,
-		horizontal: 'left' as const
+		horizontal: attributionCorner ? ('right' as const) : ('left' as const)
 	}
 	const [lock, setLock] = useState<HeightLock>()
 	// The root size as last rendered. A new width reaches the wrapper's own layout too, and nextLock
@@ -220,7 +250,7 @@ export const YandexMaps = ({
 	const sendRegion = () => {
 		if (!camera.current) return
 		onRegionChangeComplete(
-			regionFromCamera(camera.current, mapSize.current ?? root, !!isTablet)
+			regionFromCamera(camera.current, mapSize.current ?? root)
 		)
 	}
 
@@ -244,7 +274,7 @@ export const YandexMaps = ({
 		initialCamera ?? {
 			lat: initialRegion.latitude,
 			lon: initialRegion.longitude,
-			zoom: getZoom(initialRegion.latitudeDelta)
+			zoom: zoomForRegion(initialRegion, root.width, wide)
 		}
 	).current
 
@@ -274,7 +304,7 @@ export const YandexMaps = ({
 					// Markers point in the photo's direction, so the map must keep north up, as it does on
 					// Google/Apple maps.
 					rotateGesturesEnabled={false}
-					minZoomPreference={minZoom(isTablet)}
+					minZoomPreference={minZoom(wide)}
 					initialRegion={yamapInitialRegion}
 					logoPosition={logoPosition}
 					logoPadding={logoPadding}

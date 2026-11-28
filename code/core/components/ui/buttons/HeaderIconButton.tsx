@@ -17,9 +17,9 @@ const HIT_SIZE = 44
 /**
  * A header action with a full-size touch target.
  *
- * `MaterialIcons` with `onPress` only responds on the 24 pt glyph, which is why taps kept missing.
- * The 44 pt box keeps the glyphs where they were: with a 4 pt gap between boxes the centres are
- * 48 pt apart, the same pitch as the old 24 pt icons with 24 pt spacers.
+ * `MaterialIcons` with `onPress` responds only on the 24 pt glyph, too small to hit reliably, so
+ * the glyph sits centred in a 44 pt box. With the usual 4 pt gap between boxes (HEADER_GAP) the
+ * glyphs' centres are 48 pt apart.
  */
 export const HeaderIconButton: FC<Props> = ({
   name,

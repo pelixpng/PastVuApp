@@ -2,15 +2,16 @@ import { NearbySearch } from './NearbySearch'
 import { PhotoMap } from './PhotoMap'
 
 /**
- * The one photo map of the app and its nearby-photos sheet, shared by the phone's and the tablet's
- * map screens. On iPhone Duo the interface changes between the two as the device folds and
- * unfolds, and a map of each screen's own would lose the markers, the place search and the open
- * sheet every time. It would also keep running: PhotoMap's reactions follow the API and map
- * settings, so a map left behind by an interface that is gone would keep asking for markers.
+ * The one photo map of the app and its nearby-photos sheet, the same in either width. Kept apart
+ * from the map screen, which only draws them: the markers, the place search and the open sheet
+ * belong to the app's run, not to one form of the screen.
  */
 class MapSession {
-	/** The map's area, years and markers, the place search and the camera. */
-	readonly map = new PhotoMap()
+	/**
+	 * The map's area, years and markers, the place search and the camera. It tells the sheet when
+	 * the centre or the years change.
+	 */
+	readonly map = new PhotoMap(() => this.nearby.areaChanged())
 	/** The nearby-photos sheet; it follows the map's centre and years while open. */
 	readonly nearby = new NearbySearch(
 		() => this.map.coordinates,
@@ -20,5 +21,5 @@ class MapSession {
 
 let session: MapSession | null = null
 
-/** Created by the first map screen, not at import, so the markers wait for one to need them. */
+/** Created by the map screen, not at import, so the markers wait for it to need them. */
 export const mapSession = () => (session ??= new MapSession())

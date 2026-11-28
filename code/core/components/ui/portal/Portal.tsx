@@ -30,7 +30,8 @@ const EntriesContext = createContext<PortalEntries>({})
  * Lets a screen draw over views that are not its own, e.g. the map's nearby-photos sheet over the
  * tab bar, which the tab navigator draws above every tab screen. A Portal renders nothing where it
  * stands; its children show in the PortalHost of the same name, with the host's context (theme,
- * safe area), and keep following the screen's state through their props and MobX.
+ * safe area), and keep following the screen's state through their props and the stores they
+ * subscribe to.
  */
 export const PortalProvider: FC<{ children: ReactNode }> = ({ children }) => {
 	const [entries, setEntries] = useState<PortalEntries>({})

@@ -1,9 +1,9 @@
-import { action, makeObservable, observable, reaction, runInAction } from 'mobx'
 import { Image } from 'expo-image'
 import ApiService from '../api/apiService'
 import { NearbyPhoto } from '../types/apiPhotoList'
 import { YearsRangeType } from '../types/components'
 import { distanceInMeters } from '../utils/getMapData'
+import { Store } from './Store'
 
 /** How many photos the list shows. */
 const NEARBY_LIMIT = 30
@@ -32,22 +32,21 @@ export const formatNearbyYears = (item: NearbyItem) =>
 	item.year2 ? `${item.year} - ${item.year2}` : `${item.year}`
 
 /**
- * The map's "photos nearby" sheet, shared by the phone and the tablet: whether it is open, the
+ * The map's "photos nearby" sheet, the same in either width: whether it is open, the
  * photos around the map's centre within the years on the slider, nearest first, and whether they
- * failed to load. While open it follows the map, asking again once the map has rested.
- *
- * Create it after the owner's makeObservable, so the getters read observables that are tracked.
+ * failed to load. While open it follows the map, asking again once the map has rested: the owner
+ * calls `areaChanged()` whenever the centre or the years change.
  */
-export class NearbySearch {
+export class NearbySearch extends Store {
 	/** Stays open while another tab or a photo is in front. */
-	@observable open = false
+	open = false
 	/** Nearest first; null until the first answer for this place. */
-	@observable.ref photos: NearbyItem[] | null = null
-	@observable failed = false
+	photos: NearbyItem[] | null = null
+	failed = false
 	/** The map moved or the years changed: a new list is on its way; the old one stays meanwhile. */
-	@observable loading = false
+	loading = false
 	/** Goes up whenever a different list replaces the shown one, not when only distances change. */
-	@observable version = 0
+	version = 0
 	/** Which pictures the sheet shows, so the matching ones are fetched ahead. */
 	cards = false
 	private timeoutId: ReturnType<typeof setTimeout> | null = null
@@ -60,27 +59,26 @@ export class NearbySearch {
 		private readonly centre: () => { latitude: number; longitude: number },
 		private readonly years: () => YearsRangeType
 	) {
-		makeObservable(this)
-		// A new centre or years range asks again once the map has settled.
-		reaction(
-			() => [centre(), years()],
-			() => {
-				if (!this.open) return
-				// A spinner from the moment the map rests, rather than the old list changing under
-				// the finger once the new one comes.
-				runInAction(() => {
-					this.loading = true
-				})
-				// An answer still out is for the previous place: dropped, or it would show that list.
-				this.request++
-				if (this.timeoutId) clearTimeout(this.timeoutId)
-				this.timeoutId = setTimeout(() => this.load(), NEARBY_DEBOUNCE)
-			}
-		)
+		super()
 	}
 
-	@action.bound
-	toggle() {
+	/**
+	 * A new centre or years range asks again once the map has settled. The owner calls it after
+	 * either changes (MapSession, from PhotoMap's setCoordinate and setYearsRange).
+	 */
+	areaChanged = () => {
+		if (!this.open) return
+		// A spinner from the moment the map rests, rather than the old list changing under
+		// the finger once the new one comes.
+		this.loading = true
+		this.emit()
+		// An answer still out is for the previous place: dropped, or it would show that list.
+		this.request++
+		if (this.timeoutId) clearTimeout(this.timeoutId)
+		this.timeoutId = setTimeout(() => this.load(), NEARBY_DEBOUNCE)
+	}
+
+	toggle = () => {
 		if (this.open) {
 			this.close()
 			return
@@ -92,14 +90,15 @@ export class NearbySearch {
 			this.photos = null
 			this.failed = false
 		}
+		this.emit()
 		this.load()
 	}
 
-	@action.bound
-	close() {
+	close = () => {
 		this.open = false
 		this.loading = false
 		if (this.timeoutId) clearTimeout(this.timeoutId)
+		this.emit()
 	}
 
 	private query() {
@@ -113,8 +112,7 @@ export class NearbySearch {
 	 * so it replaces the old one in a single step. The same photos as before change nothing but
 	 * their distances.
 	 */
-	@action.bound
-	async load() {
+	load = async () => {
 		const request = ++this.request
 		const centre = this.centre()
 		// Read once: the slider may move while the request is out, and the date ranges must be
@@ -138,14 +136,13 @@ export class NearbySearch {
 				.sort((a, b) => a.distance - b.distance)
 			const shown = this.photos
 			if (shown && sameList(shown, items)) {
-				runInAction(() => {
-					this.photos = items.map((item, index) =>
-						shown[index].year2 ? { ...item, year2: shown[index].year2 } : item
-					)
-					this.failed = false
-					this.loading = false
-					this.photosFor = query
-				})
+				this.photos = items.map((item, index) =>
+					shown[index].year2 ? { ...item, year2: shown[index].year2 } : item
+				)
+				this.failed = false
+				this.loading = false
+				this.photosFor = query
+				this.emit()
 				return
 			}
 			const cardPictures = items
@@ -175,13 +172,12 @@ export class NearbySearch {
 				pause(PREPARE_LIMIT)
 			])
 			if (request !== this.request) return
-			runInAction(() => {
-				this.photos = withYears(ranges ?? new Map())
-				this.version++
-				this.failed = false
-				this.loading = false
-				this.photosFor = query
-			})
+			this.photos = withYears(ranges ?? new Map())
+			this.version++
+			this.failed = false
+			this.loading = false
+			this.photosFor = query
+			this.emit()
 			// The other mode's first pictures, not waited for: dragged between the list and the row of
 			// cards, the sheet shows them already there.
 			Image.prefetch(cards ? rowPictures : cardPictures, 'disk').catch(() => false)
@@ -189,18 +185,16 @@ export class NearbySearch {
 			if (!ranges) {
 				rangesLookup.then(found => {
 					if (request !== this.request || !found.size) return
-					runInAction(() => {
-						this.photos = withYears(found)
-					})
+					this.photos = withYears(found)
+					this.emit()
 				})
 			}
 		} catch (error) {
 			if (request !== this.request) return
-			runInAction(() => {
-				this.failed = true
-				this.loading = false
-				this.photosFor = ''
-			})
+			this.failed = true
+			this.loading = false
+			this.photosFor = ''
+			this.emit()
 		}
 	}
 }

@@ -1,11 +1,12 @@
-import { FC, useState } from 'react'
+import { FC, memo, useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity } from 'react-native'
-import { observer } from 'mobx-react-lite'
-import { useTheme } from '@react-navigation/native'
+import { useTheme } from 'expo-router'
 import { UICard } from '../ui/UICards'
 import { Spacer } from '../ui/Spacer'
 import { ConfirmationSheet } from '../ui/confirmationSheet/ConfirmationSheet'
 import ColorizerModel, { INSTALLED_BYTES } from '../../store/ColorizerModel.store'
+import LocaleStore from '../../store/Locale.store'
+import { useStore } from '../../store/Store'
 import { t } from '../../i18n'
 
 const INSTALLED_MB = Math.round(INSTALLED_BYTES / 1_000_000)
@@ -14,10 +15,13 @@ const INSTALLED_MB = Math.round(INSTALLED_BYTES / 1_000_000)
  * The settings card for the downloaded colorization model: what it takes and a way to delete it.
  * Shown only while the model is on the device, followed by the 16 pt gap the cards keep.
  */
-export const ColorizerModelCard: FC = observer(() => {
+export const ColorizerModelCard: FC = memo(() => {
+  // A selector: the model's store also emits on every tick of a download.
+  const installed = useStore(ColorizerModel, model => model.isInstalled)
+  useStore(LocaleStore)
   const { colors } = useTheme()
   const [confirming, setConfirming] = useState(false)
-  if (!ColorizerModel.isInstalled) return null
+  if (!installed) return null
   return (
     <>
       <UICard>

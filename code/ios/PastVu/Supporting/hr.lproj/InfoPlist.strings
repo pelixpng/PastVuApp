@@ -1,0 +1,4 @@
+NSLocationWhenInUseUsageDescription = "Lokacija je potrebna kako bi se na karti prikazale stare fotografije snimljene u vašoj blizini.";
+NSPhotoLibraryAddUsageDescription = "Potrebno je kako biste u galeriju mogli spremiti staru fotografiju, njezinu obojenu verziju ili usporedbu „nekad i danas”.";
+NSPhotoLibraryUsageDescription = "Pristup galeriji potreban je samo za spremanje fotografija koje sami odaberete. Aplikacija ne pregledava vašu galeriju.";
+NSCameraUsageDescription = "Pristup kameri potreban je kako biste snimili ovo mjesto danas i usporedili ga sa starom fotografijom.";

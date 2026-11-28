@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup on Android 11 and older (Android 12+ reads data_extraction_rules.xml). Everything
+     else is backed up as before; these are downloads the app gets again, and too big for the
+     25 MB the cloud backup allows an app: past it, nothing of the app is backed up. -->
+<full-backup-content>
+  <!-- MapLibre's tile cache for the OpenStreetMap map, up to 50 MB. -->
+  <exclude domain="file" path="mbgl-offline.db" />
+  <exclude domain="file" path="mbgl-offline.db-journal" />
+  <exclude domain="file" path="mbgl-offline.db-wal" />
+  <exclude domain="file" path="mbgl-offline.db-shm" />
+  <!-- The colorization model, about 240 MB (modules/colorizer ModelStore). -->
+  <exclude domain="external" path="Colorizer/" />
+</full-backup-content>

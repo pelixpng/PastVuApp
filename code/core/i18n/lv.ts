@@ -33,6 +33,7 @@ export const lv = {
     streetViewHiddenText:
       'Google noteikumi neļauj rādīt Street View panorāmas blakus citai kartei. Karte atgriezīsies, kad aizvērsiet salīdzinājumu.',
     markersError: 'Neizdevās ielādēt kartes atzīmes',
+    locationError: 'Neizdevās noteikt atrašanās vietu',
     searchEmpty: 'Nekas netika atrasts',
     searchBusy: 'Meklēšana pašlaik ir pārslogota. Mēģiniet pēc minūtes',
     searchDayLimit: 'Dienas meklēšanas limits ir izsmelts. Mēģiniet rīt',
@@ -204,12 +205,13 @@ export const lv = {
     github: 'Lietotnes kods GitHub',
     privacyPolicy: 'Privātuma politika',
     yandexTerms: 'Yandex Maps lietošanas noteikumi',
+    osmCopyright: 'OpenStreetMap: autori un licence',
     translationTitle: 'Tulkošana',
     translationText:
       'Komentārus un fotoattēlu aprakstus tulko Google tulkotājs. Mašīntulkojumā var būt kļūdas. Google paziņojums:',
     creditsTitle: 'Pateicības',
     creditsText:
-      'Fotogrāfijas un to dati nāk no atvērtā PastVu API. Vietu meklēšanu nodrošina LocationIQ. Kartes attēlo Google Maps Platform sistēmā Android un Apple Maps sistēmā iOS, pēc izvēles Yandex Maps. Mūsdienu panorāmas sniedz Google Street View. Melnbaltos fotoattēlus tieši ierīcē krāso neironu tīkls DDColor (Kang u. c., ICCV 2023, Apache 2.0 licence).',
+      'Fotogrāfijas un to dati nāk no atvērtā PastVu API. Vietu meklēšanu nodrošina LocationIQ. Kartes attēlo OpenStreetMap (MapLibre), Apple Maps sistēmā iOS, Google Maps Platform sistēmā Android vai Yandex Maps – atkarībā no izvēles iestatījumos. Mūsdienu panorāmas sniedz Google Street View. Melnbaltos fotoattēlus tieši ierīcē krāso neironu tīkls DDColor (Kang u. c., ICCV 2023, Apache 2.0 licence).',
     teamTitle: 'Komanda',
     teamText: 'Cilvēki, kas izveidoja un testēja lietotni.',
     developer: 'Semjons Kuzmins • Izstrādātājs',

@@ -4,8 +4,10 @@ export const formatDate = (inputDate?: string | number) => {
   const monthNames = months()
   const date = new Date(inputDate)
   const formatNumber = (n: number) => n.toString().padStart(2, '0')
+  // Croatian writes the day and the year as ordinals, with a dot: 25. studenoga 2026., 14:05.
+  const dot = localeTag() === 'hr-HR' ? '.' : ''
   return typeof inputDate === 'string'
-    ? `${date.getUTCDate()} ${monthNames[date.getUTCMonth()]} ${date.getUTCFullYear()}, ${formatNumber(
+    ? `${date.getUTCDate()}${dot} ${monthNames[date.getUTCMonth()]} ${date.getUTCFullYear()}${dot}, ${formatNumber(
         date.getUTCHours(),
       )}:${formatNumber(date.getUTCMinutes())}`
     : date.toLocaleString(localeTag(), {

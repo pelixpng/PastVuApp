@@ -33,6 +33,7 @@ export const hu = {
     streetViewHiddenText:
       'A Google feltételei nem engedik, hogy a Street View-panorámák más térkép mellett jelenjenek meg. A térkép akkor jelenik meg újra, amikor bezárja az összehasonlítást.',
     markersError: 'Nem sikerült betölteni a térképjelölőket',
+    locationError: 'Nem sikerült meghatározni a tartózkodási helyet',
     searchEmpty: 'Nincs találat',
     searchBusy: 'A kereső jelenleg túlterhelt. Próbálja újra egy perc múlva',
     searchDayLimit: 'A napi keresési limit kimerült. Próbálja újra holnap',
@@ -203,12 +204,13 @@ export const hu = {
     github: 'Az alkalmazás forráskódja a GitHubon',
     privacyPolicy: 'Adatvédelmi irányelvek',
     yandexTerms: 'A Yandex Maps felhasználási feltételei',
+    osmCopyright: 'OpenStreetMap: szerzők és licenc',
     translationTitle: 'Fordítás',
     translationText:
       'A hozzászólásokat és a fotók leírását a Google Fordító fordítja. A gépi fordítás hibákat tartalmazhat. A Google közleménye:',
     creditsTitle: 'Köszönetnyilvánítás',
     creditsText:
-      'A fotók és adataik a nyílt PastVu API-ból származnak. A helykeresést a LocationIQ biztosítja. A térképeket Androidon a Google Maps Platform, iOS-en az Apple Maps jeleníti meg, választhatóan a Yandex Maps. A mai panorámákat a Google Street View adja. A fekete-fehér fotókat közvetlenül az eszközön színezi a DDColor neurális háló (Kang és mtsai, ICCV 2023, Apache 2.0 licenc).',
+      'A fotók és adataik a nyílt PastVu API-ból származnak. A helykeresést a LocationIQ biztosítja. A térképeket az OpenStreetMap (MapLibre), iOS-en az Apple Maps, Androidon a Google Maps Platform vagy a Yandex Maps jeleníti meg – amelyik a beállításokban ki van választva. A mai panorámákat a Google Street View adja. A fekete-fehér fotókat közvetlenül az eszközön színezi a DDColor neurális háló (Kang és mtsai, ICCV 2023, Apache 2.0 licenc).',
     teamTitle: 'Csapat',
     teamText: 'Az alkalmazást készítő és tesztelő emberek.',
     developer: 'Szemjon Kuzmin • Fejlesztő',

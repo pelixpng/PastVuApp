@@ -9,6 +9,14 @@ type WindowRegionModule = {
    * never triggers that recomputation, so the map would otherwise show through the overlay.
    */
   refresh(): void
+  /** See placeGoogleAttribution. */
+  placeGoogleAttribution(
+    viewTag: number,
+    logo: number,
+    copyright: number,
+    right: number | null,
+    left: number | null
+  ): Promise<boolean>
 }
 
 const WindowRegion =
@@ -16,6 +24,24 @@ const WindowRegion =
 
 /** Android only; a no-op elsewhere. Safe to call from a Reanimated callback via scheduleOnRN. */
 export const refreshWindowRegion = () => WindowRegion?.refresh()
+
+/**
+ * Android only, a no-op elsewhere. Moves Google's logo, and its copyright line, up from the bottom
+ * of a map that runs down behind something, by `logo` and `copyright` points, and the logo to
+ * `right` points from the map's right edge, the copyright to `left` points from its left edge (null:
+ * where Google puts them, the logo at the left and the copyright at the right), without moving the
+ * camera as padding would. Resolves false while the map has no logo yet, or with an app
+ * built before this was added.
+ */
+export const placeGoogleAttribution = (
+  viewTag: number,
+  logo: number,
+  copyright: number,
+  right: number | null,
+  left: number | null
+) =>
+  WindowRegion?.placeGoogleAttribution?.(viewTag, logo, copyright, right, left).catch(() => false) ??
+  Promise.resolve(false)
 
 export type WindowControlsViewProps = ViewProps & {
   /**

@@ -13,6 +13,11 @@ export const Links = {
   yandexMaps: 'https://yandex.ru/maps-api/products/mapkit',
   // Yandex's MapKit terms (4.1.3.2) require a link to these in the app's About section.
   yandexTerms: 'https://yandex.ru/legal/maps_termsofuse/',
+  // OpenStreetMap's licence and its contributors; its attribution guidelines want the map's
+  // credit to link here.
+  osmCopyright: 'https://www.openstreetmap.org/copyright',
+  // The engine that draws OpenStreetMap; its BSD licence asks for its notice with the app.
+  maplibre: 'https://github.com/maplibre/maplibre-native/blob/main/LICENSE.md',
   // Google Play wants the privacy policy reachable inside an app that uses location.
   privacyPolicy: 'https://docs.google.com/document/d/12hjy2eK9Ur7yoI7zqqrOPMxvxpeLJOhr6oz2A1B0CQk/edit',
   // The colorization model's authors; the repository carries its Apache 2.0 licence.

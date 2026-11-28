@@ -78,6 +78,11 @@ target 'PastVu' do
       :mac_catalyst_enabled => false,
       :ccache_enabled => ccache_enabled?(podfile_properties),
     )
+    # MapLibre Native comes as a Swift package: this adds it to the MapLibreReactNative pod and the
+    # app target (what its Expo config plugin would write; the project is never prebuilt). After
+    # React Native's own post-install, whose SPM step clears every package reference in the Pods
+    # project, MapLibre's among them.
+    $MLRN.post_install(installer)
     # PastVu: make the app target's xcconfig pull in the generated Keys.xcconfig.
     Dir.glob(File.join(__dir__, 'Pods', 'Target Support Files', 'Pods-PastVu', '*.xcconfig')).each do |xcconfig|
       include_line = '#include? "../../../Keys.xcconfig"'

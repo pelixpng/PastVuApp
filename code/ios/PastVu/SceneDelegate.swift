@@ -23,8 +23,9 @@ class SceneDelegate: ExpoAppSceneDelegate {
 
   /**
    * The narrowest window with room for the tablet's 320 pt column and its 364 pt panel side by side,
-   * with their 16 pt margins (see tablet/hooks/useTabletLayout). Below it the column narrows, and its
-   * rows, cards and tab labels break words apart; the iPad mini is 744 pt wide in portrait.
+   * with their 16 pt margins (TABLET_MIN_WIDTH in features/shell/layout.ts, which has to change with
+   * it). Below it the column narrows, and its rows, cards and tab labels break words apart; the iPad
+   * mini is 744 pt wide in portrait.
    */
   private static let minimumTabletWindow = CGSize(width: 716, height: 600)
 }
