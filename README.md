@@ -57,9 +57,38 @@ about the project [here](https://docs.pastvu.com/en/about). Platform source
 # Resources Used
 
 - [TaigaUI](https://taiga-ui.dev/) components were used in the design;
-- [PastVu API](https://docs.pastvu.com/dev/api) is used to get photos;
+- [PastVu API](https://docs.pastvu.com/dev/api) provides photos and their
+  metadata, comments, news, and public profile data;
 - The map API is provided by the [Google Maps
   platform](https://developers.google.com/maps) and Apple Maps.
+
+# PastVu API Integration
+
+The app sends read-only requests to `https://api.pastvu.com/api2`. Four of the
+methods it uses are described in the [public API
+reference](https://docs.pastvu.com/dev/api):
+
+| Method | Used for |
+| --- | --- |
+| `photo.giveNearestPhotos` | Photos around a point on the map and near the current photo or watch location |
+| `photo.getByBounds` | Individual photos and clusters inside the visible map area |
+| `photo.giveForPage` | Photo details shown in the viewer |
+| `comment.giveForObj` | Comments under photos and news posts |
+
+The PastVu server also currently exposes several methods used by the app but
+not described in the public API reference:
+
+| Method | Used for |
+| --- | --- |
+| `index.giveAllNews` | News posts |
+| `photo.givePublicIndex` | Recently added photos |
+| `profile.giveUser` | Public profile details |
+| `photo.giveUserGallery` | Photos uploaded by a user |
+| `comment.giveForUser` | Comments left by a user |
+
+These additional methods are implementation dependencies rather than
+documented external contracts and may be less stable. Original photos and
+resized copies are loaded from `https://img.pastvu.com/<size>/<file>`.
 
 # Project team
 
