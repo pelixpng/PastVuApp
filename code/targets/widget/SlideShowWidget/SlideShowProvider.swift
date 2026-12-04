@@ -98,7 +98,7 @@ struct SlideShowProvider: TimelineProvider {
     }
     
     private func loadImageData(for file: String) async -> Data? {
-        guard let url = URL(string: "https://pastvu.com/_p/d/\(file)") else { return nil }
+        guard let url = URL(string: "https://img.pastvu.com/d/\(file)") else { return nil }
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
             return data
