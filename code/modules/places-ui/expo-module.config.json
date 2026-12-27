@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["PlacesUIModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.placesui.PlacesUIModule"]
+  }
+}

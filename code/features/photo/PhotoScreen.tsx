@@ -88,7 +88,7 @@ export const PhotoScreen = memo(() => {
 			isColorizing: colorize.isColorizing,
 			canColorize: colorize.canColorize,
 			isComparingOriginal: colorize.isComparingOriginal,
-			isFavorite: model.isFavorite
+			isSaved: model.isSaved
 		}
 		navigation.setOptions({
 			headerRight: () => (
@@ -97,7 +97,7 @@ export const PhotoScreen = memo(() => {
 					onToggleCompareOriginal={colorize.toggleCompareOriginal}
 					onToggleColorize={model.toggleColorize}
 					onCompare={openCompare}
-					onToggleFavorite={model.toggleFavorite}
+					onSaveToList={model.openSaveToList}
 					onSave={model.saveImage}
 					onShare={model.share}
 				/>
@@ -105,7 +105,7 @@ export const PhotoScreen = memo(() => {
 		})
 	}, [
 		model.postInfo,
-		model.isFavorite,
+		model.isSaved,
 		colorize.isColorizing,
 		colorize.isColorized,
 		colorize.canColorize,

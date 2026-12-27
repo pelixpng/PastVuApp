@@ -94,20 +94,21 @@ struct HistoryListProvider: TimelineProvider {
     }
     
   
+  /// The first five with their thumbnails, in the history's order (the downloads finish in any).
   private func processItems(_ items: [HistoryItem]) async -> [HistoryListEntryItem] {
-      return await withTaskGroup(of: HistoryListEntryItem.self) { group in
-          for item in items.prefix(5) {
+      return await withTaskGroup(of: (Int, HistoryListEntryItem).self) { group in
+          for (index, item) in items.prefix(5).enumerated() {
               group.addTask {
                   let imageData = await self.loadImageData(for: item.file)
-                  return HistoryListEntryItem(historyItem: item, imageData: imageData)
+                  return (index, HistoryListEntryItem(historyItem: item, imageData: imageData))
               }
           }
           
-          var results = [HistoryListEntryItem]()
+          var results = [(Int, HistoryListEntryItem)]()
           for await result in group {
               results.append(result)
           }
-          return results
+          return results.sorted { $0.0 < $1.0 }.map { $0.1 }
       }
   }
     

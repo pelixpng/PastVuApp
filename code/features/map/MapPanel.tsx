@@ -92,13 +92,13 @@ type MapPanelCardProps = {
 	 * `width` wide. Without it, the narrow window's whole width.
 	 */
 	column?: { left: number; width: number }
-	/** The buttons' row, under the years. */
-	children: ReactNode
+	/** The buttons' row, under the years; none on iPhone Duo's cover display (see useDuoCover). */
+	children?: ReactNode
 }
 
 /**
- * The panel's card: the grabber, the years slider and the buttons, with room under them for the tab
- * bar, which is drawn over it.
+ * The panel's card: the grabber, the years slider and the buttons if any, with room under them for
+ * the tab bar, which is drawn over it.
  *
  * It moves inside a view that stands still over all the room it and the bar move in. On Android that
  * one tells the window what covers a Google map (see modules/window-region): asked for once laid
@@ -210,17 +210,20 @@ export const MapPanelCard: FC<MapPanelCardProps> = memo(
 						</View>
 					</GestureDetector>
 				</Animated.View>
-				<Animated.View
-					style={[s.edge, { height: EDGE_HEIGHT + floor }, edge]}
-					pointerEvents="none"
-				>
-					<LinearGradient
-						// The same colour with no opacity, not 'transparent', which is black there.
-						colors={[`${colors.backgroundApp}00`, colors.backgroundApp]}
-						style={s.edgeFill}
-					/>
-					{floor > 0 && <View style={{ height: floor, backgroundColor: colors.backgroundApp }} />}
-				</Animated.View>
+				{/* Without the buttons nothing is cut at the edge: the middle stop shows the years whole. */}
+				{children != null && (
+					<Animated.View
+						style={[s.edge, { height: EDGE_HEIGHT + floor }, edge]}
+						pointerEvents="none"
+					>
+						<LinearGradient
+							// The same colour with no opacity, not 'transparent', which is black there.
+							colors={[`${colors.backgroundApp}00`, colors.backgroundApp]}
+							style={s.edgeFill}
+						/>
+						{floor > 0 && <View style={{ height: floor, backgroundColor: colors.backgroundApp }} />}
+					</Animated.View>
+				)}
 			</View>
 		)
 	}

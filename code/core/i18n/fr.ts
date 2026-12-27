@@ -9,6 +9,9 @@ export const fr = {
     retry: 'Réessayer',
     loading: 'Chargement…',
     showMore: 'Afficher plus',
+    back: 'Retour',
+    more: 'Plus d’actions',
+    close: 'Fermer',
   },
   tabs: {
     map: 'Carte',
@@ -45,6 +48,9 @@ export const fr = {
     nearbyError: 'Impossible de charger les photos à proximité',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: 'Limite de la recherche Google atteinte',
+    googleSearchLimitText:
+      'La recherche de lieux Google est payante, alors que l’application est gratuite : la recherche Google a donc une limite quotidienne de requêtes, commune à tous les utilisateurs. Cette limite est maintenant atteinte, et la recherche est passée à LocationIQ.\n\nLa limite sera réinitialisée à %{time}. Vous pourrez ensuite revenir à Google : %{path}.',
   },
   photo: {
     infoError: 'Impossible de charger les informations de la photo',
@@ -128,9 +134,21 @@ export const fr = {
     historyTitle: 'Historique',
     historyHint: 'L’historique conserve les 1 000 dernières photos consultées',
     favoritesHint: 'Les photos ajoutées aux favoris apparaîtront ici',
-    removeFromHistory: 'Retirer cette photo de l’historique ?',
-    removeFromFavorites: 'Retirer cette photo des favoris ?',
+    removeFromHistory: 'Retirer de l’historique',
+    removeFromFavorites: 'Retirer des favoris',
     selectPhoto: 'Sélectionnez une photo à afficher',
+    lists: 'Albums',
+    saveToList: 'Enregistrer dans un album',
+    newList: 'Nouvel album',
+    createList: 'Créer un nouvel album',
+    listName: 'Nom de l’album',
+    create: 'Créer',
+    addHint: 'Touchez le cœur d’une photo pour l’enregistrer dans un album',
+    emptyList: 'Cet album ne contient encore aucune photo',
+    renameList: 'Renommer l’album',
+    deleteList: 'Supprimer l’album',
+    deleteListQuestion: 'Supprimer l’album « %{name} » ?',
+    removeFromList: 'Retirer de l’album',
   },
   news: {
     posts: 'Articles',
@@ -168,6 +186,9 @@ export const fr = {
     markerHint: 'Style des repères sur Google Maps.',
     mapProviderSection: 'Service cartographique',
     mapProviderHint: 'Quel service dessine la carte.',
+    placeSearchSection: 'Recherche de lieux',
+    placeSearchHint:
+      'Quel service trouve les lieux sur la carte.',
     yandexConsent:
       'Quand Yandex affiche la carte, il reçoit votre adresse IP, l’identifiant de l’appareil et votre position, et les traite selon ses propres conditions. Choisir Yandex Maps ?',
     yandexConsentConfirm: 'Choisir Yandex Maps',
@@ -204,8 +225,10 @@ export const fr = {
     aboutPastVu: 'À propos de PastVu',
     webVersion: 'PastVu sur le web',
     github: 'Code source de l’application sur GitHub',
-    privacyPolicy: 'Politique de confidentialité',
     yandexTerms: 'Conditions d’utilisation de Yandex Maps',
+    googleNotice:
+      'Les fonctionnalités et contenus Google Maps de l’application — Street View, la carte Google sur Android et la recherche de lieux Google — sont soumis aux Conditions d’utilisation supplémentaires de Google Maps/Google Earth et aux Règles de confidentialité de Google.',
+    googleLicenses: 'Licences du SDK Google Places',
     osmCopyright: 'OpenStreetMap : contributeurs et licence',
     translationTitle: 'Traduction',
     translationText:

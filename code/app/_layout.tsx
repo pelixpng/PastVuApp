@@ -26,6 +26,7 @@ import { t } from '../core/i18n'
 import { ModelDownloadSheet } from '../core/components/colorize/ModelDownloadSheet'
 import { StatusBarFlags } from '../modules/status-bar-flags'
 import { WindowControlsSafeArea } from '../features/shell/WindowControlsSafeArea'
+import { SaveToListSheet } from '../features/collection/SaveToListSheet'
 import { LayoutProvider } from '../features/shell/LayoutProvider'
 import { useIsWide, useLayoutSwitching } from '../features/shell/layout'
 import { MaterialIcons } from '../core/components/ui/icons'
@@ -90,6 +91,8 @@ export default function RootLayout() {
 							<RootStack />
 							{/* The colorization model's one-time download, opened by the palette. */}
 							<ModelDownloadSheet />
+							{/* Saving a photo to the favourites and lists, opened by a post's heart. */}
+							<SaveToListSheet />
 						</ThemeProvider>
 					</WindowControlsSafeArea>
 				</LayoutProvider>

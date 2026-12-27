@@ -1377,9 +1377,27 @@ index 5268dac..0000000
 -    }
 -}
 diff --git a/node_modules/@exterio/react-native-yamap-lite/ios/Components/Yamap.swift b/node_modules/@exterio/react-native-yamap-lite/ios/Components/Yamap.swift
-index cbfaa69..bdd4929 100644
+index cbfaa69..660ad92 100644
 --- a/node_modules/@exterio/react-native-yamap-lite/ios/Components/Yamap.swift
 +++ b/node_modules/@exterio/react-native-yamap-lite/ios/Components/Yamap.swift
+@@ -72,7 +72,7 @@ public class YamapView: UIView {
+       case "hybrid":
+         map.mapType = .hybrid
+       default:
+-        map.mapType = .map
++        map.mapType = .vectorMap
+       }
+     }
+   }
+@@ -100,7 +100,7 @@ public class YamapView: UIView {
+     switch mapType {
+     case "satellite": map.mapType = .satellite
+     case "hybrid": map.mapType = .hybrid
+-    default: map.mapType = .map
++    default: map.mapType = .vectorMap
+     }
+ 
+     map.isNightModeEnabled = nightMode
 @@ -109,6 +109,10 @@ public class YamapView: UIView {
      map.isTiltGesturesEnabled = tiltGesturesEnabled
      map.isRotateGesturesEnabled = rotateGesturesEnabled
@@ -1407,7 +1425,18 @@ index cbfaa69..bdd4929 100644
    @objc public var maxFps: Float = 60 {
      didSet {
        if maxFps <= 0 || maxFps > 60 {
-@@ -174,6 +187,7 @@ public class YamapView: UIView {
+@@ -159,7 +172,9 @@ public class YamapView: UIView {
+ 
+   private func initMapView() {
+     mapView = YMKMapView(frame: bounds, vulkanPreferred: YamapView.isM1Simulator())
+-    mapView.mapWindow.map.mapType = .map
++    // PastVu: the vector map, as on Android. `.map` is MapKit's raster map: Yandex's old design,
++    // and in the night mode just its tiles darkened (navy water, mustard roads).
++    mapView.mapWindow.map.mapType = .vectorMap
+     applyProperties()
+     insertSubview(mapView, at: 0)
+   }
+@@ -174,6 +189,7 @@ public class YamapView: UIView {
  
      if cameraListener == nil {
        let cameraDelegate = CameraListener(callback: nil, delegate: delegate)
@@ -1415,7 +1444,7 @@ index cbfaa69..bdd4929 100644
        cameraListener = cameraDelegate
        map.addCameraListener(with: cameraDelegate)
      }
-@@ -508,30 +522,6 @@ public class YamapView: UIView {
+@@ -508,30 +524,6 @@ public class YamapView: UIView {
        }
      }
  
@@ -1446,7 +1475,7 @@ index cbfaa69..bdd4929 100644
    }
  
    @objc override public func removeReactSubview(_ subview: UIView!) {
-@@ -547,18 +537,6 @@ public class YamapView: UIView {
+@@ -547,18 +539,6 @@ public class YamapView: UIView {
          nativeMapObjects.remove(with: obj)
        }
        mapObjects.removeAll { $0 === markerView }

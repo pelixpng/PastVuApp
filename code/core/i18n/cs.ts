@@ -9,6 +9,9 @@ export const cs = {
     retry: 'Zkusit znovu',
     loading: 'Načítání…',
     showMore: 'Zobrazit více',
+    back: 'Zpět',
+    more: 'Další akce',
+    close: 'Zavřít',
   },
   tabs: {
     map: 'Mapa',
@@ -43,6 +46,9 @@ export const cs = {
     nearbyError: 'Fotografie v okolí se nepodařilo načíst',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: 'Limit vyhledávání Google je vyčerpán',
+    googleSearchLimitText:
+      'Vyhledávání míst v Googlu je placené, ale aplikace je zdarma, proto má vyhledávání Google denní limit dotazů — společný pro všechny uživatele. Limit je teď vyčerpaný, takže vyhledávání bylo přepnuto na LocationIQ.\n\nLimit se obnoví v %{time}. Potom můžete přepnout zpět na Google: %{path}.',
   },
   photo: {
     infoError: 'Nepodařilo se načíst informace o fotografii',
@@ -127,9 +133,21 @@ export const cs = {
     historyTitle: 'Historie prohlížení',
     historyHint: 'Historie uchovává posledních 1000 zobrazených fotografií',
     favoritesHint: 'Zde se zobrazí fotografie, které označíte jako oblíbené',
-    removeFromHistory: 'Odebrat záznam z historie?',
-    removeFromFavorites: 'Odebrat záznam z oblíbených?',
+    removeFromHistory: 'Odebrat z historie',
+    removeFromFavorites: 'Odebrat z oblíbených',
     selectPhoto: 'Vyberte fotografii k zobrazení',
+    lists: 'Alba',
+    saveToList: 'Uložit do alba',
+    newList: 'Nové album',
+    createList: 'Vytvořit nové album',
+    listName: 'Název alba',
+    create: 'Vytvořit',
+    addHint: 'Klepnutím na srdce u fotografie ji uložíte do alba',
+    emptyList: 'V tomto albu zatím nejsou žádné fotografie',
+    renameList: 'Přejmenovat album',
+    deleteList: 'Smazat album',
+    deleteListQuestion: 'Smazat album „%{name}“?',
+    removeFromList: 'Odebrat z alba',
   },
   news: {
     posts: 'Příspěvky',
@@ -167,6 +185,9 @@ export const cs = {
     markerHint: 'Styl značek v Mapách Google.',
     mapProviderSection: 'Mapová služba',
     mapProviderHint: 'Která služba mapu vykresluje.',
+    placeSearchSection: 'Hledání míst',
+    placeSearchHint:
+      'Která služba hledá místa na mapě.',
     yandexConsent:
       'Když mapu zobrazuje Yandex, získává vaši IP adresu, identifikátor zařízení a polohu a zpracovává je podle svých podmínek. Vybrat Yandex Maps?',
     yandexConsentConfirm: 'Vybrat Yandex Maps',
@@ -203,8 +224,10 @@ export const cs = {
     aboutPastVu: 'O PastVu',
     webVersion: 'PastVu na webu',
     github: 'Zdrojový kód aplikace na GitHubu',
-    privacyPolicy: 'Zásady ochrany osobních údajů',
     yandexTerms: 'Podmínky používání Yandex Maps',
+    googleNotice:
+      'Funkce a obsah Google Maps v aplikaci – Street View, mapa Google v Androidu a vyhledávání míst Google – se řídí Dodatečnými smluvními podmínkami Google Maps/Google Earth a Zásadami ochrany soukromí Google.',
+    googleLicenses: 'Licence Google Places SDK',
     osmCopyright: 'OpenStreetMap: autoři a licence',
     translationTitle: 'Překlad',
     translationText:

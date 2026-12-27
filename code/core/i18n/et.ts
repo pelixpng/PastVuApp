@@ -9,6 +9,9 @@ export const et = {
     retry: 'Proovi uuesti',
     loading: 'Laadimine…',
     showMore: 'Näita rohkem',
+    back: 'Tagasi',
+    more: 'Rohkem toiminguid',
+    close: 'Sulge',
   },
   tabs: {
     map: 'Kaart',
@@ -43,6 +46,9 @@ export const et = {
     nearbyError: 'Lähedal olevate fotode laadimine ebaõnnestus',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: 'Google’i otsingu limiit on täis',
+    googleSearchLimitText:
+      'Google’i kohaotsing on tasuline, rakendus aga tasuta, seepärast on Google’i otsingul päevane päringulimiit, mis on kõigile kasutajatele ühine. Limiit on praegu täis, seega lülitati otsing ümber LocationIQ-le.\n\nLimiit uueneb kell %{time}. Seejärel saate Google’i juurde naasta: %{path}.',
   },
   photo: {
     infoError: 'Foto andmete laadimine ebaõnnestus',
@@ -126,9 +132,21 @@ export const et = {
     historyTitle: 'Vaatamise ajalugu',
     historyHint: 'Ajalugu hoiab viimased 1000 vaadatud fotot',
     favoritesHint: 'Siia ilmuvad fotod, mille lisate lemmikutesse',
-    removeFromHistory: 'Kas eemaldada kirje ajaloost?',
-    removeFromFavorites: 'Kas eemaldada kirje lemmikutest?',
+    removeFromHistory: 'Eemalda ajaloost',
+    removeFromFavorites: 'Eemalda lemmikutest',
     selectPhoto: 'Valige vaatamiseks foto',
+    lists: 'Albumid',
+    saveToList: 'Salvesta albumisse',
+    newList: 'Uus album',
+    createList: 'Loo uus album',
+    listName: 'Albumi nimi',
+    create: 'Loo',
+    addHint: 'Foto albumisse salvestamiseks puudutage selle südant',
+    emptyList: 'Selles albumis pole veel fotosid',
+    renameList: 'Nimeta album ümber',
+    deleteList: 'Kustuta album',
+    deleteListQuestion: 'Kas kustutada album „%{name}“?',
+    removeFromList: 'Eemalda albumist',
   },
   news: {
     posts: 'Postitused',
@@ -166,6 +184,9 @@ export const et = {
     markerHint: 'Märkide stiil Google Mapsis.',
     mapProviderSection: 'Kaarditeenus',
     mapProviderHint: 'Milline teenus kaardi joonistab.',
+    placeSearchSection: 'Kohtade otsing',
+    placeSearchHint:
+      'Milline teenus otsib kaardil kohti.',
     yandexConsent:
       'Kui kaarti näitab Yandex, saab see teie IP-aadressi, seadme ID ja asukoha ning töötleb neid oma tingimuste järgi. Kas valida Yandex Maps?',
     yandexConsentConfirm: 'Vali Yandex Maps',
@@ -202,8 +223,10 @@ export const et = {
     aboutPastVu: 'PastVust',
     webVersion: 'PastVu veebis',
     github: 'Rakenduse lähtekood GitHubis',
-    privacyPolicy: 'Privaatsuspoliitika',
     yandexTerms: 'Yandex Mapsi kasutustingimused',
+    googleNotice:
+      'Rakenduse Google Mapsi funktsioonidele ja sisule – Street View, Google’i kaart Androidis ja Google’i kohtade otsing – kehtivad Google Mapsi/Google Earthi lisatingimused ja Google’i privaatsuseeskirjad.',
+    googleLicenses: 'Google Places SDK litsentsid',
     osmCopyright: 'OpenStreetMap: autorid ja litsents',
     translationTitle: 'Tõlkimine',
     translationText:

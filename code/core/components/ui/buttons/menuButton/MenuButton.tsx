@@ -9,7 +9,7 @@ import { Spacer } from '../../Spacer'
 type MenuButtonProps = {
   title: string
   description: string
-  icon: 'mail' | 'info' | 'settings' | 'history'
+  icon: 'mail' | 'info' | 'settings' | 'history' | 'photo-library'
   onPress?: () => void
   /**
    * The section shown beside the menu right now, as in a wide window's settings, where the menu

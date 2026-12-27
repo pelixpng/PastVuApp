@@ -9,6 +9,9 @@ export const hr = {
     retry: 'Pokušaj ponovno',
     loading: 'Učitavanje…',
     showMore: 'Prikaži više',
+    back: 'Natrag',
+    more: 'Više radnji',
+    close: 'Zatvori',
   },
   tabs: {
     map: 'Karta',
@@ -44,6 +47,9 @@ export const hr = {
     nearbyError: 'Učitavanje fotografija u blizini nije uspjelo',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: 'Dosegnuto je ograničenje Google pretraživanja',
+    googleSearchLimitText:
+      'Googleovo pretraživanje mjesta se naplaćuje, a aplikacija je besplatna, pa Google pretraživanje ima dnevno ograničenje upita — zajedničko za sve korisnike. Ograničenje je sada dosegnuto i pretraživanje je prebačeno na LocationIQ.\n\nOgraničenje će se obnoviti u %{time}. Nakon toga se možete vratiti na Google: %{path}.',
   },
   photo: {
     infoError: 'Učitavanje podataka o fotografiji nije uspjelo',
@@ -128,9 +134,21 @@ export const hr = {
     historyTitle: 'Povijest pregleda',
     historyHint: 'Povijest čuva zadnjih 1000 pregledanih fotografija',
     favoritesHint: 'Ovdje će se pojaviti fotografije koje označite kao omiljene',
-    removeFromHistory: 'Ukloniti ovu fotografiju iz povijesti?',
-    removeFromFavorites: 'Ukloniti ovu fotografiju iz omiljenih?',
+    removeFromHistory: 'Ukloni iz povijesti',
+    removeFromFavorites: 'Ukloni iz omiljenih',
     selectPhoto: 'Odaberite fotografiju za prikaz',
+    lists: 'Albumi',
+    saveToList: 'Spremi u album',
+    newList: 'Novi album',
+    createList: 'Izradi novi album',
+    listName: 'Naziv albuma',
+    create: 'Izradi',
+    addHint: 'Dodirnite srce na fotografiji da biste je spremili u album',
+    emptyList: 'U ovom albumu još nema fotografija',
+    renameList: 'Preimenuj album',
+    deleteList: 'Izbriši album',
+    deleteListQuestion: 'Izbrisati album „%{name}”?',
+    removeFromList: 'Ukloni iz albuma',
   },
   news: {
     posts: 'Objave',
@@ -168,6 +186,9 @@ export const hr = {
     markerHint: 'Stil oznaka na Google kartama.',
     mapProviderSection: 'Usluga karata',
     mapProviderHint: 'Koja usluga iscrtava kartu.',
+    placeSearchSection: 'Pretraživanje mjesta',
+    placeSearchHint:
+      'Koja usluga traži mjesta na karti.',
     yandexConsent:
       'Kada kartu prikazuje Yandex, dobiva vašu IP adresu, ID uređaja i lokaciju te ih obrađuje prema vlastitim uvjetima. Prijeći na Yandex Maps?',
     yandexConsentConfirm: 'Prijeđi na Yandex Maps',
@@ -204,8 +225,10 @@ export const hr = {
     aboutPastVu: 'O projektu PastVu',
     webVersion: 'PastVu na webu',
     github: 'Kod aplikacije na GitHubu',
-    privacyPolicy: 'Pravila o privatnosti',
     yandexTerms: 'Uvjeti korištenja usluge Yandex Maps',
+    googleNotice:
+      'Na značajke i sadržaj Google Maps u aplikaciji — Street View, Google kartu na Androidu i Google pretraživanje mjesta — primjenjuju se Dodatni uvjeti pružanja usluge za Google Maps/Google Earth i Googleova pravila o privatnosti.',
+    googleLicenses: 'Licence za Google Places SDK',
     osmCopyright: 'OpenStreetMap: autori i licencija',
     translationTitle: 'Prijevod',
     translationText:

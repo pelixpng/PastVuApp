@@ -255,6 +255,8 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - PlacesUIBridge (1.0.0):
+    - ExpoModulesCore
   - RCT-Folly (2024.11.18.00):
     - RCT-Folly/Default (= 2024.11.18.00)
     - ReactNativeDependencies
@@ -2530,6 +2532,7 @@ DEPENDENCIES:
   - glog (from `build/rndeps-facades/glog`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - "MapLibreReactNative (from `../node_modules/@maplibre/maplibre-react-native`)"
+  - PlacesUIBridge (from `../modules/places-ui/ios`)
   - RCT-Folly (from `build/rndeps-facades/RCT-Folly`)
   - RCTDeprecation (from `build/rncore-facades/RCTDeprecation`)
   - RCTRequired (from `build/rncore-facades/RCTRequired`)
@@ -2717,6 +2720,8 @@ EXTERNAL SOURCES:
     :tag: hermes-v260318099.0.5
   MapLibreReactNative:
     :path: "../node_modules/@maplibre/maplibre-react-native"
+  PlacesUIBridge:
+    :path: "../modules/places-ui/ios"
   RCT-Folly:
     :path: build/rndeps-facades/RCT-Folly
   RCTDeprecation:
@@ -2944,6 +2949,7 @@ SPEC CHECKSUMS:
   libavif: 5f8e715bea24debec477006f21ef9e95432e254d
   libwebp: af5937a13536ef73f3784d69cc342b98961acf33
   MapLibreReactNative: 2ca8f671d0d572b4df2bbf2337097bc2838d8539
+  PlacesUIBridge: fc0549df7e67064bbc9da2cb34afbe75d2b6159e
   RCT-Folly: d173e541eeb78cad5c81011c1bbf62d5b86b9778
   RCTDeprecation: b4eda76fedc7aca9f3a1f30b82c9d9e06a433602
   RCTRequired: 805a643b94e980f1ea1f9749908893cb2cf57cec
@@ -3041,6 +3047,6 @@ SPEC CHECKSUMS:
   YandexMapsMobile: e6443bf72724581ec9f884abdbae254273bc2912
   Yoga: 58b502c52b14ad3c4468805d461fc37d275c2a42
 
-PODFILE CHECKSUM: 53413a4a069ab1a148aac8ad43ce65f587a0856d
+PODFILE CHECKSUM: d28e331ba5777012bd8c81f3ccdb44c51a1ebbb4
 
 COCOAPODS: 1.16.2

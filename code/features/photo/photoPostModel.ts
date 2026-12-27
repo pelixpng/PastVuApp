@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import ApiStore from '../../core/store/Api.store'
 import CollectionStore from '../../core/store/Collection.store'
+import PhotoListsStore from '../../core/store/PhotoLists.store'
 import { PostColorize } from '../../core/store/PostColorize'
 import { Store } from '../../core/store/Store'
 import { type CompareRouteParams, navigateTo } from '../../core/navigation/routes'
@@ -11,6 +12,7 @@ import type { CompareMode, ComparePhoto } from '../../core/components/compare/Co
 import type { IComment, Users } from '../../core/types/apiPhotoComment'
 import { saveLocalImage, savePhoto, sharePhoto } from '../../core/utils/getPhoto'
 import { t } from '../../core/i18n'
+import { saveToList } from '../collection/saveToList'
 import { useBeforeWidthChange } from '../shell/layout'
 import { type PaneHost, selection } from '../shell/selection'
 
@@ -30,7 +32,7 @@ export type PhotoPostOptions = {
  * picked and where links lead.
  *
  * Its subscribers hear the photo quality setting (imageLink), the colour version (comparePhoto) and
- * the favourites (isFavorite) change too; see Store.follow. The hook below does not subscribe the
+ * the favourites and lists (isSaved) change too; see Store.follow. The hook below does not subscribe the
  * component that owns the model, so a screen that reads a few fields (the map) re-renders only on
  * those.
  */
@@ -86,7 +88,7 @@ export class PhotoPostModel extends Store {
 		)
 		// CollectionStore for the heart: a photo taken out of the favourites elsewhere (the
 		// collection's list) loses it here too.
-		this.follow(ApiStore, this.colorize, CollectionStore)
+		this.follow(ApiStore, this.colorize, CollectionStore, PhotoListsStore)
 	}
 
 	// ------------------------------------------ Computed ------------------------------------------
@@ -100,9 +102,13 @@ export class PhotoPostModel extends Store {
 		return this.postInfo ? PhotoPost.photoResolution(this.postInfo) : undefined
 	}
 
-	/** The heart, as the favourites have it now (see favoriteCid). */
-	get isFavorite() {
-		return this.favoriteCid !== null && CollectionStore.isFavorite(this.favoriteCid)
+	/**
+	 * The heart, filled while the photo is saved anywhere: among the favourites or in a list (see
+	 * favoriteCid). Saved to a list alone, an empty heart would read as not saved at all.
+	 */
+	get isSaved() {
+		const cid = this.favoriteCid
+		return cid !== null && (CollectionStore.isFavorite(cid) || PhotoListsStore.contains(cid))
 	}
 
 	/** Google confirmed a panorama, or could not be asked: either way the header offers it. */
@@ -314,10 +320,13 @@ export class PhotoPostModel extends Store {
 		this.loadedResolution = { uri, resolution }
 	}
 
-	/** Through CollectionStore, which this model follows: the heart and every list of favourites. */
-	toggleFavorite = () => {
+	/**
+	 * The heart: the sheet that saves the photo to the favourites and the user's lists. They are
+	 * CollectionStore's and PhotoListsStore's, which this model follows for the heart.
+	 */
+	openSaveToList = () => {
 		if (!this.postInfo) return
-		CollectionStore.toggleFavorite(this.postInfo, this.postInfo.cid.toString())
+		saveToList.open(PhotoPost.toCollectionItem(this.postInfo, this.postInfo.cid.toString()))
 	}
 
 	share = () => {

@@ -10,6 +10,7 @@ import {
 	MapMarker,
 	PhotoMarker
 } from '../types/apiPhotoList'
+import { forgetWidgetLocation, shareLocationWithWidget } from '../storage/appleTarget'
 import { MMKVStorage } from '../storage/mmkv'
 import { YearsRangeType } from '../types/components'
 import MapStore from './Map.store'
@@ -43,6 +44,43 @@ export type MapCamera =
 	| { provider: 'yandex'; lat: number; lon: number; zoom: number }
 	| { provider: 'osm'; lng: number; lat: number; zoom: number }
 
+/** How long a region at a place found through Google may be kept (Maps Service Specific Terms 16.2). */
+const GOOGLE_PLACE_KEEP_MS = 30 * 24 * 60 * 60 * 1000
+/** Farther than this from the place, in degrees (about 300 m), the region is the user's own. */
+const GOOGLE_PLACE_NEAR = 0.003
+
+type GooglePlaceMark = { at: number; latitude: number; longitude: number }
+
+/** The region kept from the last launch, unless it is a Google place's kept too long. */
+const keptRegion = (): Region => {
+	const mark: GooglePlaceMark | undefined = MMKVStorage.get('googlePlaceMark')
+	if (mark && Date.now() - mark.at > GOOGLE_PLACE_KEEP_MS) {
+		MMKVStorage.delete('googlePlaceMark')
+		MMKVStorage.delete('RegionString')
+		return defaultRegion()
+	}
+	return MMKVStorage.get('RegionString') ?? defaultRegion()
+}
+
+/**
+ * After the region was kept: once the map has moved away from the Google place it went to, the
+ * region is the user's own and the mark goes. Still at the place 30 days on (the app left running
+ * all along), the region is not kept at all.
+ */
+const settleGoogleMark = (region: Region) => {
+	const mark: GooglePlaceMark | undefined = MMKVStorage.get('googlePlaceMark')
+	if (!mark) return
+	if (
+		Math.abs(region.latitude - mark.latitude) > GOOGLE_PLACE_NEAR ||
+		Math.abs(region.longitude - mark.longitude) > GOOGLE_PLACE_NEAR
+	) {
+		MMKVStorage.delete('googlePlaceMark')
+	} else if (Date.now() - mark.at > GOOGLE_PLACE_KEEP_MS) {
+		MMKVStorage.delete('googlePlaceMark')
+		MMKVStorage.delete('RegionString')
+	}
+}
+
 /**
  * The photo map, the same in either width: the area in view and the years on the slider, both kept
  * between launches, the markers for them, the place search over the map and the camera's moves.
@@ -64,7 +102,7 @@ export class PhotoMap extends Store {
 	locationGranted = false
 	/** A position is being asked for. */
 	private locating = false
-	coordinates: Region = MMKVStorage.get('RegionString') ?? defaultRegion()
+	coordinates: Region = keptRegion()
 	yearsRange: YearsRangeType = MMKVStorage.get('RangeYears') ?? [1840, 2000]
 	/** The place search in the field over the map. */
 	readonly placeSearch = new PlaceSearch()
@@ -189,10 +227,22 @@ export class PhotoMap extends Store {
 		}
 		this.coordinates = cord
 		MMKVStorage.set('RegionString', this.coordinates)
+		settleGoogleMark(cord)
 		// The screen reads it as the map's starting region.
 		this.emit()
 		this.followCoordinates()
 		this.onAreaChange()
+	}
+
+	/**
+	 * Goes to a place found through Google's search. The region the map then keeps across launches
+	 * is that place's coordinates, which Google's terms let an app keep for 30 days at most (Maps
+	 * Service Specific Terms 16.2): marked here, dropped by keptRegion once it is older, and the mark
+	 * cleared as soon as the map has moved away from the place.
+	 */
+	goToGooglePlace = (latitude: number, longitude: number) => {
+		MMKVStorage.set('googlePlaceMark', { at: Date.now(), latitude, longitude })
+		this.goToLocation(latitude, longitude)
 	}
 
 	goToLocation = (latitude: number, longitude: number) => {
@@ -295,10 +345,15 @@ export class PhotoMap extends Store {
 		try {
 			const { status } = await Location.requestForegroundPermissionsAsync()
 			this.setLocationGranted(status === 'granted')
-			if (status !== 'granted') return
-			const { coords } =
+			if (status !== 'granted') {
+				forgetWidgetLocation()
+				return
+			}
+			const position =
 				(await Location.getLastKnownPositionAsync()) ?? (await this.waitForPosition())
+			const { coords } = position
 			this.goToLocation(coords.latitude, coords.longitude)
+			shareLocationWithWidget(coords.latitude, coords.longitude, position.timestamp)
 		} catch {
 			// The device cannot tell where it is: no fix indoors, location services off.
 			Alert.alert(t('common.error'), t('map.locationError'))

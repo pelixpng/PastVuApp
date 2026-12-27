@@ -20,6 +20,8 @@ export const SUPPORTED_LOCALES = [
   'sr',
   'hr',
   'fr',
+  'es',
+  'pt',
 ] as const
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number]
 

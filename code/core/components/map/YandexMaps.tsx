@@ -165,8 +165,8 @@ type Props = {
 	wide?: boolean
 	/**
 	 * How far up from the map's bottom edge something covers it, in points: its panel, or the
-	 * nearby-photos sheet. Without it, the years slider does (iPhone Duo's cover display). The logo
-	 * goes just above it.
+	 * nearby-photos sheet. Without it, as much as the old years slider did. The logo goes just above
+	 * it.
 	 */
 	bottomInset?: number
 	/** The map's free bottom-right corner: the logo goes there instead. */
@@ -314,6 +314,9 @@ export const YandexMaps = ({
 						marker._type === 'photo' ? (
 							<Marker
 								key={markerKey(marker)}
+								// The tap stops at this marker: otherwise MapKit hands it on to every marker under
+								// the finger, each opening its photo (Android's default; iOS's is to stop).
+								handled
 								rotated
 								rotation={marker.dir}
 								point={{
@@ -326,6 +329,7 @@ export const YandexMaps = ({
 						) : (
 							<Marker
 								key={markerKey(marker)}
+								handled
 								point={{
 									lat: marker.location.latitude,
 									lon: marker.location.longitude

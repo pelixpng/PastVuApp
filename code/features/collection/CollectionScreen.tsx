@@ -15,11 +15,11 @@ import { SplitView } from '../shell/SplitView'
 import { type TabHeaderButtons, useTabHeader } from '../shell/useTabHeader'
 import { CollectionList } from './CollectionList'
 import { useCollectionModel } from './collectionModel'
-import { DeleteConfirm } from './DeleteConfirm'
+import { CollectionDialog } from './CollectionDialog'
 import { useCollectionOpen } from './open'
 
 /**
- * The collection tab: favourites and the viewing history. Narrow: the list, a photo opening over
+ * The collection tab: favourites, the user's lists and the viewing history. Narrow: the list, a photo opening over
  * the tabs as a screen of the root stack. Wide: the list in the left column and the picked photo's
  * post beside it, its buttons in the tab's header. One screen for both, so the tab picked and the
  * list's scroll position outlive a fold.
@@ -39,9 +39,9 @@ export const CollectionScreen = memo(() => {
 	const picked = useStore(post, current => current.cid !== null)
 	const postInfo = useStore(post, current => current.postInfo)
 	const open = useCollectionOpen()
-	// Android's back button in a wide window: then-and-now, the photos opened in place, the photo;
-	// then the tabs' own back, to the map.
-	useBackStep(() => photoPaneStep('collection', post), wide)
+	// Android's back button: in a wide window then-and-now, the photos opened in place, the photo;
+	// then the open list, in either width; then the tabs' own back, to the map.
+	useBackStep(() => (wide && photoPaneStep('collection', post)) || model.closeList())
 	// The column ends where the floating tab bar begins, so the rows scroll out of sight above it
 	// rather than showing around it.
 	const tabBarHeight = useBottomTabBarHeight()
@@ -50,9 +50,9 @@ export const CollectionScreen = memo(() => {
 			CollectionStore.reload()
 		}, [])
 	)
-	// The screen stays mounted through a width change: an open question must not reappear in the
+	// The screen stays mounted through a width change: an open dialog must not reappear in the
 	// other form.
-	useBeforeWidthChange(model.cancelDelete)
+	useBeforeWidthChange(model.closeDialog)
 
 	// The pane's buttons, once its first post is in. While the next photo loads they stay as they
 	// were, the previous photo's ('keep'); none in a narrow window, nor with no photo picked.
@@ -91,13 +91,7 @@ export const CollectionScreen = memo(() => {
 				}
 				pane={<PhotoPane model={post} onLinkPress={open.link} onOpenPhoto={open.nearby} />}
 			/>
-			<DeleteConfirm
-				wide={wide}
-				visible={model.isDeleteVisible}
-				title={model.deleteTitle}
-				onConfirm={model.confirmDelete}
-				onCancel={model.cancelDelete}
-			/>
+			<CollectionDialog model={model} wide={wide} />
 		</>
 	)
 })

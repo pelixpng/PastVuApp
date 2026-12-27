@@ -15,4 +15,6 @@
   <locale android:name="sr"/>
   <locale android:name="hr"/>
   <locale android:name="fr"/>
+  <locale android:name="es"/>
+  <locale android:name="pt"/>
 </locale-config>

@@ -1,6 +1,13 @@
 import { FC, useMemo, useState } from 'react'
 import { Image } from 'expo-image'
-import { Alert, StyleSheet, TouchableOpacity, View, Text } from 'react-native'
+import {
+	type AccessibilityActionEvent,
+	Alert,
+	StyleSheet,
+	TouchableOpacity,
+	View,
+	Text
+} from 'react-native'
 import { useTheme } from 'expo-router'
 import { Feather, MaterialIcons } from '../ui/icons'
 import { Spacer } from '../ui/Spacer'
@@ -11,7 +18,8 @@ type PhotoRowBase = {
 	title: string
 	description: string
 	file: string
-	onRemove?: () => void
+	/** The row's actions, under the "…" button and a long press on the row (the collection's). */
+	onMore?: () => void
 	/** An icon in place of the thumbnail, for rows with no picture (a news post). */
 	icon?: keyof typeof MaterialIcons.glyphMap
 }
@@ -39,6 +47,20 @@ export type PhotoRowProps =
 	| ({ variant: 'plain' } & PlainRowProps)
 	| ({ variant: 'card' } & CardRowProps)
 
+/**
+ * The row's actions for screen readers. The row reads as one element, so the "…" inside it is
+ * never focused on its own: the actions are offered on the row, as a custom action.
+ */
+const moreAction = (onMore?: () => void) =>
+	onMore
+		? {
+				accessibilityActions: [{ name: 'more', label: t('common.more') }],
+				onAccessibilityAction: (event: AccessibilityActionEvent) => {
+					if (event.nativeEvent.actionName === 'more') onMore()
+				}
+			}
+		: {}
+
 export const PhotoRow: FC<PhotoRowProps> = props =>
 	props.variant === 'card' ? <CardRow {...props} /> : <PlainRow {...props} />
 
@@ -47,14 +69,18 @@ const PlainRow: FC<PlainRowProps> = ({
 	description,
 	file,
 	onPress,
-	onRemove,
+	onMore,
 	quietImageErrors,
 	icon
 }) => {
 	const { colors } = useTheme()
 	const [imageFailed, setImageFailed] = useState(false)
 	return (
-		<TouchableOpacity style={plainRow.mainContainer} onPress={onPress} onLongPress={onRemove}>
+		<TouchableOpacity
+			style={plainRow.mainContainer}
+			onPress={onPress}
+			onLongPress={onMore}
+			{...moreAction(onMore)}>
 			{icon || imageFailed ? (
 				// Removed photos keep their title but lose their files.
 				<View style={[plainRow.image, plainRow.placeholder, { backgroundColor: colors.baseFifth }]}>
@@ -83,8 +109,12 @@ const PlainRow: FC<PlainRowProps> = ({
 					{description}
 				</Text>
 			</View>
-			{onRemove && (
-				<TouchableOpacity style={plainRow.removeButton} onPress={onRemove}>
+			{onMore && (
+				<TouchableOpacity
+					style={plainRow.moreButton}
+					onPress={onMore}
+					accessibilityRole="button"
+					accessibilityLabel={t('common.more')}>
 					<Feather name="more-horizontal" size={25} color={colors.textThird} />
 				</TouchableOpacity>
 			)}
@@ -98,7 +128,7 @@ const CardRow: FC<CardRowProps> = ({
 	file,
 	onPress,
 	isSelected,
-	onRemove,
+	onMore,
 	icon
 }) => {
 	const { colors, names } = useTheme()
@@ -114,7 +144,8 @@ const CardRow: FC<CardRowProps> = ({
 		<TouchableOpacity
 			style={[cardRow.mainContainer, { backgroundColor }]}
 			onPress={onPress}
-			onLongPress={onRemove}>
+			onLongPress={onMore}
+			{...moreAction(onMore)}>
 			{icon || imageFailed ? (
 				// Removed photos keep their title but lose their files.
 				<View style={[cardRow.image, cardRow.placeholder, { backgroundColor: colors.baseFifth }]}>
@@ -138,8 +169,12 @@ const CardRow: FC<CardRowProps> = ({
 					{description}
 				</Text>
 			</View>
-			{onRemove && (
-				<TouchableOpacity style={cardRow.removeButton} onPress={onRemove}>
+			{onMore && (
+				<TouchableOpacity
+					style={cardRow.moreButton}
+					onPress={onMore}
+					accessibilityRole="button"
+					accessibilityLabel={t('common.more')}>
 					<Feather name="more-horizontal" size={25} color={colors.textThird} />
 				</TouchableOpacity>
 			)}
@@ -157,7 +192,7 @@ export const plainRow = StyleSheet.create({
 	mainContainer: { flexDirection: 'row', alignItems: 'center' },
 	placeholder: { justifyContent: 'center', alignItems: 'center' },
 	infoContainer: { flex: 1 },
-	removeButton: {
+	moreButton: {
 		padding: 6
 	},
 	titleText: {
@@ -198,7 +233,7 @@ const cardRow = StyleSheet.create({
 		fontSize: 13,
 		lineHeight: 20
 	},
-	removeButton: {
+	moreButton: {
 		padding: 6
 	}
 })

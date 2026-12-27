@@ -21,6 +21,7 @@
     <meta-data android:name="STREET_VIEW_API_KEY" android:value="${STREET_VIEW_API_KEY}"/>
     <meta-data android:name="YANDEX_MAPS_API_KEY" android:value="${YANDEX_MAPS_API_KEY}"/>
     <meta-data android:name="TRANSLATE_API_KEY" android:value="${TRANSLATE_API_KEY}"/>
+    <meta-data android:name="PLACES_UI_API_KEY" android:value="${PLACES_UI_API_KEY}"/>
     <meta-data android:name="expo.modules.updates.ENABLED" android:value="false"/>
     <meta-data android:name="expo.modules.updates.ENABLE_BSDIFF_PATCH_SUPPORT" android:value="true"/>
     <meta-data android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH" android:value="ALWAYS"/>

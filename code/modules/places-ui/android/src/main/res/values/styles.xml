@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google's Places UI Kit colours by the app's theme rather than the system's: PlacesMaterialTheme
+  switches by the system's night mode (values-night), while the app picks its theme itself. Each
+  style holds Google's own light or dark colours outright, its attribution logo included.
+-->
+<resources>
+  <style name="PastVuPlacesLight" parent="PlacesMaterialTheme">
+    <item name="placesColorSurface">@color/gmp_sys_color_light_surface_container_lowest</item>
+    <item name="placesColorOutlineDecorative">@color/gmp_sys_color_light_outline_decorative</item>
+    <item name="placesColorPrimary">@color/gmp_sys_color_light_primary</item>
+    <item name="placesColorOnSurface">@color/gmp_sys_color_light_on_surface</item>
+    <item name="placesColorOnSurfaceVariant">@color/gmp_sys_color_light_on_surface_variant</item>
+    <item name="placesColorSecondaryContainer">@color/gmp_sys_color_light_secondary_container</item>
+    <item name="placesColorOnSecondaryContainer">@color/gmp_sys_color_light_on_secondary_container</item>
+    <item name="placesColorNeutralContainer">@color/gmp_sys_color_light_neutral_container</item>
+    <item name="placesColorOnNeutralContainer">@color/gmp_sys_color_light_on_neutral_container</item>
+    <item name="placesColorOnNeutralContainerVariant">@color/gmp_sys_color_light_on_neutral_container_variant</item>
+    <item name="placesColorPositiveContainer">@color/gmp_sys_color_light_positive_container</item>
+    <item name="placesColorOnPositiveContainer">@color/gmp_sys_color_light_on_positive_container</item>
+    <item name="placesColorPositive">@color/gmp_sys_color_light_positive</item>
+    <item name="placesColorNegative">@color/gmp_sys_color_light_negative</item>
+    <item name="placesColorInfo">@color/gmp_sys_color_light_info</item>
+    <item name="placesColorButtonBorder">@color/gmp_sys_color_light_on_secondary_container</item>
+    <item name="placesColorStarRating">@color/gmp_sys_color_light_star_rating</item>
+    <item name="placesColorDisabledSurface">@color/gmp_sys_color_light_disabled_surface</item>
+    <item name="placesColorPrimaryContainer">@color/gmp_sys_color_light_primary_container</item>
+    <item name="placesColorOnPrimaryContainer">@color/gmp_sys_color_light_on_primary_container</item>
+    <item name="placesColorButtonPrimaryBorder">@color/gmp_sys_color_light_on_primary_container</item>
+    <item name="placesColorAttributionLightTheme">gray</item>
+    <item name="placesColorAttributionDarkTheme">gray</item>
+  </style>
+
+  <style name="PastVuPlacesDark" parent="PlacesMaterialTheme">
+    <item name="placesColorSurface">@color/gmp_sys_color_dark_surface_container_lowest</item>
+    <item name="placesColorOutlineDecorative">@color/gmp_sys_color_dark_outline_decorative</item>
+    <item name="placesColorPrimary">@color/gmp_sys_color_dark_primary</item>
+    <item name="placesColorOnSurface">@color/gmp_sys_color_dark_on_surface</item>
+    <item name="placesColorOnSurfaceVariant">@color/gmp_sys_color_dark_on_surface_variant</item>
+    <item name="placesColorSecondaryContainer">@color/gmp_sys_color_dark_secondary_container</item>
+    <item name="placesColorOnSecondaryContainer">@color/gmp_sys_color_dark_on_secondary_container</item>
+    <item name="placesColorNeutralContainer">@color/gmp_sys_color_dark_neutral_container</item>
+    <item name="placesColorOnNeutralContainer">@color/gmp_sys_color_dark_on_neutral_container</item>
+    <item name="placesColorOnNeutralContainerVariant">@color/gmp_sys_color_dark_on_neutral_container_variant</item>
+    <item name="placesColorPositiveContainer">@color/gmp_sys_color_dark_positive_container</item>
+    <item name="placesColorOnPositiveContainer">@color/gmp_sys_color_dark_on_positive_container</item>
+    <item name="placesColorPositive">@color/gmp_sys_color_dark_positive</item>
+    <item name="placesColorNegative">@color/gmp_sys_color_dark_negative</item>
+    <item name="placesColorInfo">@color/gmp_sys_color_dark_info</item>
+    <item name="placesColorButtonBorder">@color/gmp_sys_color_dark_on_secondary_container</item>
+    <item name="placesColorStarRating">@color/gmp_sys_color_dark_star_rating</item>
+    <item name="placesColorDisabledSurface">@color/gmp_sys_color_dark_disabled_surface</item>
+    <item name="placesColorPrimaryContainer">@color/gmp_sys_color_light_primary_container</item>
+    <item name="placesColorOnPrimaryContainer">@color/gmp_sys_color_light_on_primary_container</item>
+    <item name="placesColorButtonPrimaryBorder">@color/gmp_sys_color_light_on_primary_container</item>
+    <item name="placesColorAttributionLightTheme">white</item>
+    <item name="placesColorAttributionDarkTheme">white</item>
+  </style>
+
+  <!--
+    The search list: each row keeps empty lines for content it does not show (rating, type, opening
+    hours) and an 8 dp gap before and after them, which left a band of nothing under the address.
+    The gaps go; Google's own theme attribute for them, which its custom styling lets apps set.
+  -->
+  <style name="PastVuPlacesSearchLight" parent="PastVuPlacesLight">
+    <item name="placesSpacingSmall">0dp</item>
+  </style>
+
+  <style name="PastVuPlacesSearchDark" parent="PastVuPlacesDark">
+    <item name="placesSpacingSmall">0dp</item>
+  </style>
+</resources>

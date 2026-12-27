@@ -13,8 +13,8 @@ struct SlideShowList: Widget {
         ) { entry in
           SlideShowEntryView(entry: entry)
         }
-        .configurationDisplayName("Подборка")
-        .description("Подборка ранее просмотренных фотографий.")
+        .configurationDisplayName(WidgetText.current.selectionName)
+        .description(WidgetText.current.selectionDescription)
         .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge])
     }
 }

@@ -22,11 +22,13 @@ export type ScreenPhotoActionsProps = {
 	isColorizing: boolean
 	canColorize: boolean
 	isComparingOriginal: boolean
-	isFavorite: boolean
+	/** Saved among the favourites or in a list: the heart is filled. */
+	isSaved: boolean
 	onToggleCompareOriginal: () => void
 	onToggleColorize: () => void
 	onCompare: () => void
-	onToggleFavorite: () => void
+	/** The heart: the sheet that saves the photo to the favourites and lists. */
+	onSaveToList: () => void
 	onSave: () => void
 	onShare: () => void
 }
@@ -45,11 +47,11 @@ export const ScreenPhotoActions = ({
 	isColorizing,
 	canColorize,
 	isComparingOriginal,
-	isFavorite,
+	isSaved,
 	onToggleCompareOriginal,
 	onToggleColorize,
 	onCompare,
-	onToggleFavorite,
+	onSaveToList,
 	onSave,
 	onShare
 }: ScreenPhotoActionsProps) => {
@@ -96,9 +98,10 @@ export const ScreenPhotoActions = ({
 			<HeaderIconButton name="compare" color={colors.textFirst} onPress={onCompare} />
 			<Spacer width={gap} />
 			<HeaderIconButton
-				name={isFavorite ? 'favorite' : 'favorite-border'}
+				name={isSaved ? 'favorite' : 'favorite-border'}
 				color={colors.textFirst}
-				onPress={onToggleFavorite}
+				onPress={onSaveToList}
+				accessibilityLabel={t('collection.saveToList')}
 			/>
 			<Spacer width={gap} />
 			<HeaderIconButton name="save-alt" color={colors.textFirst} onPress={onSave} />

@@ -30,6 +30,11 @@ const markerTypeOptions = (): OptionsRadioButton[] => [
 	{ label: t('options.markerNew'), value: 'new' },
 	{ label: t('options.markerOld'), value: 'old' }
 ]
+// Service names, the same in every language.
+const placeSearchOptions = (): OptionsRadioButton[] => [
+	{ label: 'LocationIQ', value: 'locationiq' },
+	{ label: 'Google', value: 'google' }
+]
 const mapProviderOptions = (): OptionsRadioButton[] => [
 	{
 		label: Platform.OS === 'ios' ? 'Apple Maps' : 'Google Maps',
@@ -48,12 +53,14 @@ const languageOptions = (): OptionsRadioButton[] => [
 	{ label: 'Deutsch', value: 'de' },
 	{ label: 'Eesti', value: 'et' },
 	{ label: 'English', value: 'en' },
+	{ label: 'Español', value: 'es' },
 	{ label: 'Français', value: 'fr' },
 	{ label: 'Hrvatski', value: 'hr' },
 	{ label: 'Latviešu', value: 'lv' },
 	{ label: 'Lietuvių', value: 'lt' },
 	{ label: 'Magyar', value: 'hu' },
 	{ label: 'Polski', value: 'pl' },
+	{ label: 'Português', value: 'pt' },
 	{ label: 'Русский', value: 'ru' },
 	{ label: 'Српски', value: 'sr' },
 	{ label: 'Suomi', value: 'fi' },
@@ -62,6 +69,7 @@ const languageOptions = (): OptionsRadioButton[] => [
 export const SettingsOptions = {
 	languageOptions,
 	mapProviderOptions,
+	placeSearchOptions,
 	yesNoOptions,
 	themeOptions,
 	photoQualityOptions,

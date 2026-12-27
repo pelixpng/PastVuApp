@@ -10,74 +10,30 @@ struct HistoryEntryView: View {
     var entry: HistoryListProvider.Entry
 
     var body: some View {
-        VStack(alignment: .leading) {
+        WidgetListFrame(icon: "clock.arrow.circlepath", title: WidgetText.current.historyName) {
             if entry.items.isEmpty {
-                emptyView
+                WidgetMessage(icon: "clock", text: WidgetText.current.nothingViewed)
             } else {
-                listView
+                WidgetPhotoList(rows: entry.items.map(Self.row))
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .containerBackground(.fill.tertiary, for: .widget)
     }
-  
-    private var emptyView: some View {
-        Text("Нет фото для просмотра")
-            .font(.system(size: 12))
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-  
-    @ViewBuilder
-    private func imageView(for item: HistoryListEntryItem, cellHeight: CGFloat) -> some View {
-        if let data = item.imageData, let image = UIImage(data: data) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: 90, height: cellHeight) // фиксированная высота ячейки
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+
+    /// "1965 · Serbia, Vojvodina": the app writes the history's description as the year, a space,
+    /// and the regions.
+    private static func row(_ item: HistoryListEntryItem) -> WidgetPhotoRow {
+        let description = item.historyItem.description
+        let subtitle: String
+        if let space = description.firstIndex(of: " "),
+           description[..<space].first?.isNumber == true {
+            subtitle = "\(description[..<space]) · \(description[description.index(after: space)...])"
         } else {
-            Color.gray
-                .frame(width: 90, height: cellHeight)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(
-                    Image(systemName: "photo")
-                        .foregroundColor(.white)
-                        .font(.system(size: 12))
-                )
+            subtitle = description
         }
-    }
-  
-    private var listView: some View {
-        GeometryReader { geo in
-            let spacing: CGFloat = 6
-            let maxItems = geo.size.width < 320 ? 4 : 5
-            let itemsToDisplay = Array(entry.items.prefix(maxItems))
-            let totalSpacing = spacing * CGFloat(max(itemsToDisplay.count - 1, 0))
-            let cellHeight = min((geo.size.height - totalSpacing) / CGFloat(max(itemsToDisplay.count, 1)), 70)
-            
-            VStack(alignment: .leading, spacing: spacing) {
-                ForEach(itemsToDisplay) { item in
-                    HStack(alignment: .top, spacing: 8) {
-                        imageView(for: item, cellHeight: cellHeight)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(item.historyItem.title)
-                                .font(.system(size: 13))
-                                .bold()
-                                .lineLimit(1)
-                            
-                            Text(item.historyItem.description)
-                                .font(.system(size: 10))
-                                .fontWeight(.medium)
-                                .lineLimit(2)
-                        }
-                    }
-                    .frame(height: cellHeight)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
-        }
-        .clipped()
+        return WidgetPhotoRow(
+            id: item.historyItem.cid,
+            title: item.historyItem.title,
+            subtitle: subtitle,
+            imageData: item.imageData)
     }
 }

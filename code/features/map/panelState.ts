@@ -8,11 +8,12 @@ import { Store } from '../../core/store/Store'
 import { useIsWide } from '../shell/layout'
 
 /**
- * Everywhere but on iPhone Duo's cover display (see useMapPanelMode): on the map
- * tab the years slider, the buttons and the tab bar are one panel, across the bottom of a narrow
- * window and in the left column of a wide one. It rests with the buttons half in sight, and a swipe
- * takes it up whole or down to its grabber. The card (MapPanelCard) belongs to the map's screen and
- * the bar (MapPanelTabBar) to the navigator; one value moves both, so they go as one.
+ * On the map tab the years slider, the buttons and the tab bar are one panel, across the bottom of a
+ * narrow window and in the left column of a wide one. It rests with the buttons half in sight, and a
+ * swipe takes it up whole or down to its grabber. The card (MapPanelCard) belongs to the map's screen
+ * and the bar (MapPanelTabBar) to the navigator; one value moves both, so they go as one. On iPhone
+ * Duo's cover display the buttons stand in its vertical bar (useCoverStrip): there the panel is the
+ * years and the tab bar, and rests with the years in sight.
  */
 
 /** The card's parts, top to bottom, in points; MapPanelCard lays them out from these. */
@@ -36,6 +37,8 @@ const HALF_HEIGHT =
 	PANEL_HEADER + PANEL.slider + PANEL.line + PANEL.rowGap + PANEL.row / 2
 /** The whole card, down to the tab bar. */
 const CARD_HEIGHT = HALF_HEIGHT + PANEL.row / 2 + PANEL.bottom
+/** The whole card without the buttons (iPhone Duo's cover display), down to the tab bar. */
+const YEARS_CARD_HEIGHT = PANEL_HEADER + PANEL.slider + PANEL.line + PANEL.bottom
 /**
  * From this bottom inset on, the strip at the bottom holds the system's buttons (Android's three are
  * 48 dp tall, a tablet's taskbar 60), which the app draws under and which take every touch there.
@@ -67,16 +70,23 @@ export type PanelGeometry = {
 	floor: number
 }
 
-/** Closed, the grabber clears the system's swipe up; the system's buttons, every stop clears. */
-export const panelGeometry = (tabBarHeight: number, bottomInset: number): PanelGeometry => {
+/**
+ * Closed, the grabber clears the system's swipe up; the system's buttons, every stop clears. Without
+ * the buttons the middle stop shows the years whole, above the home indicator: nothing is cut by the
+ * screen's edge there.
+ */
+export const panelGeometry = (
+	tabBarHeight: number,
+	bottomInset: number,
+	buttons = true
+): PanelGeometry => {
 	const floor = bottomInset >= BUTTONS_INSET ? bottomInset : 0
 	const closedRoom =
 		floor || Math.min(Math.max(bottomInset, CLOSED_ROOM.min), CLOSED_ROOM.max)
-	return {
-		heights: [CARD_HEIGHT + tabBarHeight, HALF_HEIGHT + floor, PANEL_HEADER + closedRoom],
-		tabBarHeight,
-		floor
-	}
+	const heights = buttons
+		? [CARD_HEIGHT + tabBarHeight, HALF_HEIGHT + floor, PANEL_HEADER + closedRoom]
+		: [YEARS_CARD_HEIGHT + tabBarHeight, YEARS_CARD_HEIGHT + bottomInset, PANEL_HEADER + closedRoom]
+	return { heights, tabBarHeight, floor }
 }
 
 class MapPanel extends Store {
@@ -110,7 +120,8 @@ export const panelOffset = makeMutable(0)
 export const panelStops = makeMutable([0, 0, 0])
 /**
  * How many times faster than the card the tab bar goes down, to be out of sight at the middle stop:
- * 1, but over the system's buttons, where that stop stands higher and the bar is taller.
+ * 1, but where that stop stands higher for the bar: over the system's buttons, and on iPhone Duo's
+ * cover display, where it shows the years whole above the home indicator.
  */
 export const panelBarRate = makeMutable(1)
 /** MapPanel.held for the worklets. */
@@ -131,50 +142,47 @@ export const movePanel = (to: PanelStop) => {
 }
 
 /**
- * Whether the map's bottom is the panel: everywhere but on iPhone Duo's cover display, which keeps
- * the years slider and the round buttons for now. The cover is told by its vertical bar: a side inset
- * and no top one (see core/utils/sideCamera). Unfolded in landscape has the same insets, but is wide;
- * a narrow window on iOS is always an iPhone's.
+ * Whether the map is on iPhone Duo's cover display, whose map buttons stand in its vertical bar (see
+ * useCoverStrip), so its panel has none. The cover is told by that bar: a side inset and no top one
+ * (see core/utils/sideCamera). Unfolded in landscape has the same insets, but is wide; a narrow
+ * window on iOS is always an iPhone's.
  */
-export const useMapPanelMode = () => {
+export const useDuoCover = () => {
 	const wide = useIsWide()
 	const { top, left, right } = useSafeAreaInsets()
-	const duoCover = Platform.OS === 'ios' && !wide && top === 0 && left + right > 0
-	return !duoCover
+	return Platform.OS === 'ios' && !wide && top === 0 && left + right > 0
 }
 
 /**
  * The map screen's: keeps the panel's stops, and the panel at the one it rests at, in step with the
  * window's sizes, and holds it up while the map is covered (see MapPanel.held).
  */
-export const useMapPanelStops = (panel: boolean, geometry: PanelGeometry, held: boolean) => {
+export const useMapPanelStops = (geometry: PanelGeometry, held: boolean) => {
 	// Before paint, or the panel would show for a moment where it does not rest.
 	useLayoutEffect(() => {
-		if (!panel) return
 		const { heights, tabBarHeight } = geometry
 		const stops = heights.map(height => heights[PanelStop.Open] - height)
 		panelStops.value = stops
 		panelBarRate.value = Math.max(1, tabBarHeight / Math.max(stops[PanelStop.Half], 1))
 		panelOffset.value = mapPanel.held ? 0 : stops[mapPanel.stop]
-	}, [panel, geometry])
+	}, [geometry])
 	// Apart from the effect above, or every new size would first send the panel up.
-	useLayoutEffect(() => {
-		if (!panel) return
-		return () => {
+	useLayoutEffect(
+		() => () => {
 			panelOffset.value = 0
-		}
-	}, [panel])
+		},
+		[]
+	)
 	useLayoutEffect(() => {
 		if (mapPanel.held === held) return
 		mapPanel.setHeld(held)
 		panelHeld.value = held
-		if (!panel) return
 		const { heights } = geometry
 		panelOffset.value = withTiming(
 			held ? 0 : heights[PanelStop.Open] - heights[mapPanel.stop],
 			TIMING
 		)
-	}, [panel, geometry, held])
+	}, [geometry, held])
 }
 
 /** How far up or down the finger goes before the swipe takes hold. */

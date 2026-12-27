@@ -31,13 +31,15 @@
 		<string>sr</string>
 		<string>hr</string>
 		<string>fr</string>
+		<string>es</string>
+		<string>pt</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.11.0</string>
+	<string>2.12.0</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleURLTypes</key>
@@ -54,9 +56,15 @@
 				<string>exp+pastvuapp</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>pastvu</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>78</string>
+	<string>81</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSMinimumSystemVersion</key>
@@ -100,6 +108,8 @@
 	<string>$(STREET_VIEW_API_KEY)</string>
 	<key>TRANSLATE_API_KEY</key>
 	<string>$(TRANSLATE_API_KEY)</string>
+	<key>PLACES_UI_API_KEY</key>
+	<string>$(PLACES_UI_API_KEY)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

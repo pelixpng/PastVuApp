@@ -9,6 +9,9 @@ export const en = {
     retry: 'Try again',
     loading: 'Loading…',
     showMore: 'Show more',
+    back: 'Back',
+    more: 'More actions',
+    close: 'Close',
   },
   tabs: {
     map: 'Map',
@@ -44,6 +47,9 @@ export const en = {
     nearbyError: 'Couldn’t load nearby photos',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: 'Google search limit reached',
+    googleSearchLimitText:
+      'Google charges for place search, but the app is free, so Google search has a daily request limit shared by all users. The limit has been used up, and search has been switched to LocationIQ.\n\nThe limit resets at %{time}. After that, you can switch back to Google: %{path}.',
   },
   photo: {
     infoError: 'Couldn’t load photo details',
@@ -127,9 +133,21 @@ export const en = {
     historyTitle: 'Viewing history',
     historyHint: 'History keeps the last 1,000 photos you viewed',
     favoritesHint: 'Photos you mark as favorites will appear here',
-    removeFromHistory: 'Remove this photo from history?',
-    removeFromFavorites: 'Remove this photo from favorites?',
+    removeFromHistory: 'Remove from history',
+    removeFromFavorites: 'Remove from favorites',
     selectPhoto: 'Select a photo to view',
+    lists: 'Albums',
+    saveToList: 'Save to album',
+    newList: 'New album',
+    createList: 'Create new album',
+    listName: 'Album name',
+    create: 'Create',
+    addHint: 'Tap the heart on a photo to save it to an album',
+    emptyList: 'No photos in this album yet',
+    renameList: 'Rename album',
+    deleteList: 'Delete album',
+    deleteListQuestion: 'Delete the album “%{name}”?',
+    removeFromList: 'Remove from album',
   },
   news: {
     posts: 'Posts',
@@ -167,6 +185,9 @@ export const en = {
     markerHint: 'Marker style on Google Maps.',
     mapProviderSection: 'Map provider',
     mapProviderHint: 'Which service draws the map.',
+    placeSearchSection: 'Place search',
+    placeSearchHint:
+      'Which service finds places when you search the map.',
     yandexConsent:
       'When Yandex shows the map, it receives your IP address, device ID and location and processes them under its own terms. Switch to Yandex Maps?',
     yandexConsentConfirm: 'Use Yandex Maps',
@@ -203,8 +224,10 @@ export const en = {
     aboutPastVu: 'About PastVu',
     webVersion: 'PastVu on the web',
     github: 'App source on GitHub',
-    privacyPolicy: 'Privacy policy',
     yandexTerms: 'Yandex Maps Terms of Use',
+    googleNotice:
+      'Google Maps features and content in the app — Street View, the Google map on Android and Google place search — are subject to the Google Maps/Google Earth Additional Terms of Service and the Google Privacy Policy.',
+    googleLicenses: 'Google Places SDK licenses',
     osmCopyright: 'OpenStreetMap: authors and license',
     translationTitle: 'Translation',
     translationText:

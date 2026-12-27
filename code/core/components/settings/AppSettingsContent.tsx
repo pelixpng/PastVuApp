@@ -16,6 +16,7 @@ import TranslationStore from '../../store/Translation.store'
 import { useStore } from '../../store/Store'
 import { SettingsOptions } from '../../constants/settings'
 import { TRANSLATION_AVAILABLE } from '../../services/translate'
+import { isGooglePlaceSearchAvailable } from '../../../modules/places-ui'
 import { t } from '../../i18n'
 
 /**
@@ -129,6 +130,27 @@ export const AppSettingsContent: FC = memo(() => {
 				<MapProviderRadio options={SettingsOptions.mapProviderOptions()} />
 			</UICard>
 			<Spacer height={16} />
+			{/* Google's search only where the build has it: the module and its key. */}
+			{isGooglePlaceSearchAvailable() && (
+				<>
+					<UICard>
+						<Text style={[s.titleText, { color: colors.textFirst }]}>
+							{t('appSettings.placeSearchSection')}
+						</Text>
+						<Spacer height={4} />
+						<Text style={[s.descriptionText, { color: colors.textSecond }]}>
+							{t('appSettings.placeSearchHint')}
+						</Text>
+						<Spacer height={12} />
+						<RadioButtons
+							options={SettingsOptions.placeSearchOptions()}
+							selectedValue={MapStore.placeSearch}
+							setValue={MapStore.setPlaceSearch}
+						/>
+					</UICard>
+					<Spacer height={16} />
+				</>
+			)}
 			{/* Layers belong to Google/Apple maps: Yandex draws its own, OpenStreetMap has one. */}
 			{MapStore.mapProvider !== 'yandex' && MapStore.mapProvider !== 'osm' && (
 				<>

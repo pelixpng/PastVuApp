@@ -9,6 +9,9 @@ export const lv = {
     retry: 'Mēģināt vēlreiz',
     loading: 'Ielādē…',
     showMore: 'Rādīt vairāk',
+    back: 'Atpakaļ',
+    more: 'Citas darbības',
+    close: 'Aizvērt',
   },
   tabs: {
     map: 'Karte',
@@ -43,6 +46,9 @@ export const lv = {
     nearbyError: 'Neizdevās ielādēt fotogrāfijas tuvumā',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: 'Google meklēšanas limits ir izsmelts',
+    googleSearchLimitText:
+      'Google vietu meklēšana ir maksas pakalpojums, bet lietotne ir bezmaksas, tāpēc Google meklēšanai ir dienas pieprasījumu limits, kas ir kopīgs visiem lietotājiem. Limits pašlaik ir izsmelts, un meklēšana ir pārslēgta uz LocationIQ.\n\nLimits atjaunosies plkst. %{time}. Pēc tam varēsiet atgriezties pie Google: %{path}.',
   },
   photo: {
     infoError: 'Neizdevās ielādēt informāciju par fotogrāfiju',
@@ -127,9 +133,21 @@ export const lv = {
     historyTitle: 'Skatīšanās vēsture',
     historyHint: 'Vēsturē tiek glabātas pēdējās 1000 skatītās fotogrāfijas',
     favoritesHint: 'Šeit parādīsies fotogrāfijas, kuras pievienosiet izlasei',
-    removeFromHistory: 'Noņemt ierakstu no vēstures?',
-    removeFromFavorites: 'Noņemt ierakstu no izlases?',
+    removeFromHistory: 'Noņemt no vēstures',
+    removeFromFavorites: 'Noņemt no izlases',
     selectPhoto: 'Izvēlieties fotogrāfiju skatīšanai',
+    lists: 'Albumi',
+    saveToList: 'Saglabāt albumā',
+    newList: 'Jauns albums',
+    createList: 'Izveidot jaunu albumu',
+    listName: 'Albuma nosaukums',
+    create: 'Izveidot',
+    addHint: 'Pieskarieties sirsniņai uz fotogrāfijas, lai saglabātu to albumā',
+    emptyList: 'Šajā albumā vēl nav fotogrāfiju',
+    renameList: 'Pārdēvēt albumu',
+    deleteList: 'Dzēst albumu',
+    deleteListQuestion: 'Dzēst albumu „%{name}“?',
+    removeFromList: 'Noņemt no albuma',
   },
   news: {
     posts: 'Ieraksti',
@@ -167,6 +185,9 @@ export const lv = {
     markerHint: 'Atzīmju stils Google kartēs.',
     mapProviderSection: 'Karšu pakalpojums',
     mapProviderHint: 'Kurš pakalpojums zīmē karti.',
+    placeSearchSection: 'Vietu meklēšana',
+    placeSearchHint:
+      'Kurš pakalpojums meklē vietas kartē.',
     yandexConsent:
       'Kad karti rāda Yandex, tas saņem jūsu IP adresi, ierīces ID un atrašanās vietu un apstrādā tos saskaņā ar saviem noteikumiem. Izvēlēties Yandex Maps?',
     yandexConsentConfirm: 'Izvēlēties Yandex Maps',
@@ -203,8 +224,10 @@ export const lv = {
     aboutPastVu: 'Par PastVu',
     webVersion: 'PastVu tīmeklī',
     github: 'Lietotnes kods GitHub',
-    privacyPolicy: 'Privātuma politika',
     yandexTerms: 'Yandex Maps lietošanas noteikumi',
+    googleNotice:
+      'Uz lietotnes Google Maps funkcijām un saturu – Street View, Google karti Android ierīcēs un Google vietu meklēšanu – attiecas Google Maps/Google Earth papildu pakalpojumu sniegšanas noteikumi un Google konfidencialitātes politika.',
+    googleLicenses: 'Google Places SDK licences',
     osmCopyright: 'OpenStreetMap: autori un licence',
     translationTitle: 'Tulkošana',
     translationText:

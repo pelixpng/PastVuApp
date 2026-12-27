@@ -9,13 +9,12 @@ import { useStore } from '../../core/store/Store'
 import { PortalHost, PortalProvider } from '../../core/components/ui/portal/Portal'
 import { useHeaderEdgeStyles } from '../../core/hooks/useHeaderEdgeStyles'
 import { MapPanelTabBar } from '../../features/map/MapPanel'
-import { useMapPanelMode } from '../../features/map/panelState'
 import { useIsWide, useLayout, useWideHeader } from '../../features/shell/layout'
 
 /**
  * The tabs, in either width: the stock bottom-tabs bar and headers, full width in a narrow window,
  * floating under the map's left column in a wide one. The bar is drawn over the screens and placed by
- * MapPanelTabBar, as the map's panel takes it with it; iPhone Duo's cover display keeps it under them.
+ * MapPanelTabBar, as the map's panel takes it with it.
  *
  * Over them and over the bar, a portal layer: the narrow map's nearby-photos sheet draws there to
  * cover the bar. The layer belongs to the tabs' screen in the root stack, so a photo opened from the
@@ -32,9 +31,9 @@ export default function TabsLayout() {
 	// The headers' top is the safe area's, which the header bundled with expo-router would
 	// otherwise work out on its own.
 	const { top, bottom } = useSafeAreaInsets()
-	// The map's panel takes the bar with it (see panelState): drawn over the screens then. In a narrow
-	// window they end above it themselves, but for the map; a wide one's keep their lists clear of it.
-	const panel = useMapPanelMode()
+	// The map's panel takes the bar with it (see panelState), so it is drawn over the screens. In a
+	// narrow window they end above it themselves, but for the map; a wide one's keep their lists clear
+	// of it.
 	const phoneOptions = {
 		tabBarStyle: { backgroundColor: colors.backgroundApp, borderTopWidth: 0 },
 		headerStyle: { backgroundColor: colors.backgroundApp },
@@ -83,7 +82,7 @@ export default function TabsLayout() {
 					// bar (a side inset of 84 pt on its cover display), which bottom-tabs would otherwise
 					// keep clear on both sides.
 					safeAreaInsets={wide ? undefined : { left: 0, right: 0 }}
-					tabBar={panel ? renderPanelTabBar : undefined}
+					tabBar={renderPanelTabBar}
 					screenOptions={{
 						tabBarActiveTintColor: colors.basePrimary,
 						tabBarInactiveTintColor: colors.textThird,
@@ -93,19 +92,17 @@ export default function TabsLayout() {
 						headerTitleStyle: s.headerTitleStyle,
 						headerTintColor: colors.textFirst,
 						...options,
-						...(panel && !wide && { sceneStyle: { paddingBottom: TAB_BAR_HEIGHT + bottom } })
+						...(!wide && { sceneStyle: { paddingBottom: TAB_BAR_HEIGHT + bottom } })
 					}}>
 					<Tabs.Screen
 						name="index"
 						options={{
 							headerShown: false,
-							...(panel && {
-								sceneStyle: { paddingBottom: 0 },
-								// One with the panel's card: the card does not hide from the keyboard, and the bar's
-								// shadow would draw a line between the two (Android).
-								tabBarHideOnKeyboard: false,
-								tabBarStyle: { ...options.tabBarStyle, elevation: 0 }
-							}),
+							sceneStyle: { paddingBottom: 0 },
+							// One with the panel's card: the card does not hide from the keyboard, and the bar's
+							// shadow would draw a line between the two (Android).
+							tabBarHideOnKeyboard: false,
+							tabBarStyle: { ...options.tabBarStyle, elevation: 0 },
 							title: t('tabs.map'),
 							tabBarIcon: ({ color }) => <MaterialIcons name="map" size={24} color={color as string} />
 						}}

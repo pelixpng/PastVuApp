@@ -20,7 +20,18 @@ const path = require('path')
  *
  * `modules/app-keys` reads the values at runtime. Nothing is written to a tracked file.
  */
-const KEYS = ['PLACE_API_KEY', 'STREET_VIEW_API_KEY', 'YANDEX_MAPS_API_KEY', 'TRANSLATE_API_KEY']
+// PLACES_UI_API_KEY: Google's place search (Places UI Kit). Its keys are restricted per platform
+// (bundle ID; package and signing certificates), so Android takes PLACES_UI_API_KEY_ANDROID.
+const KEYS = [
+  'PLACE_API_KEY',
+  'STREET_VIEW_API_KEY',
+  'YANDEX_MAPS_API_KEY',
+  'TRANSLATE_API_KEY',
+  'PLACES_UI_API_KEY',
+]
+/** Keys only the iOS build has. */
+const IOS_ONLY_KEYS = []
+const IOS_KEYS = [...KEYS, ...IOS_ONLY_KEYS]
 
 const gradleBlock = `        // PastVu: API keys come from the project's .env at build time and land in the manifest as
         // <meta-data>, read by modules/app-keys. See plugins/withApiKeys.js.
@@ -47,7 +58,7 @@ pre_install do |installer|
       values[$1] = $2.gsub(/\\A["']|["']\\z/, '')
     end
   end
-  keys = %w[${KEYS.join(' ')}]
+  keys = %w[${IOS_KEYS.join(' ')}]
   File.write(File.join(__dir__, 'Keys.xcconfig'), keys.map { |k| "#{k} = #{values[k] || ''}" }.join("\\n") + "\\n")
 end
 
@@ -86,7 +97,7 @@ const withAndroid = config => {
 
 const withIos = config => {
   config = withInfoPlist(config, config => {
-    for (const key of KEYS) config.modResults[key] = `$(${key})`
+    for (const key of IOS_KEYS) config.modResults[key] = `$(${key})`
     return config
   })
   return withDangerousMod(config, [
