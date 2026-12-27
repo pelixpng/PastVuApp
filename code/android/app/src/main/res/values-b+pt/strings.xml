@@ -1,0 +1,6 @@
+<resources>
+  <string name="NSLocationWhenInUseUsageDescription">"Sua localização é usada para mostrar no mapa fotos antigas tiradas perto de você."</string>
+  <string name="NSPhotoLibraryAddUsageDescription">"Necessário para salvar na sua galeria uma foto antiga, a versão colorizada dela ou uma comparação de antes e agora."</string>
+  <string name="NSPhotoLibraryUsageDescription">"O acesso à galeria é usado apenas para salvar as fotos que você escolher salvar. O app não navega pela sua galeria."</string>
+  <string name="NSCameraUsageDescription">"O acesso à câmera permite fotografar este lugar hoje e compará-lo com a foto antiga."</string>
+</resources>

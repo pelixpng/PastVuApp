@@ -74,7 +74,9 @@ export const saveHistory = (history: CollectionItem[]) => {
   if (mirror === widgetHistory) return
   widgetHistory = mirror
   IosTargetStorage.set('History', mirror)
-  ExtensionStorage.reloadWidget()
+  // These two only: reloading all would make the nearby widget locate the user and search again.
+  ExtensionStorage.reloadWidget('HistoryWidget')
+  ExtensionStorage.reloadWidget('SlideShowListWidget')
 }
 
 /**

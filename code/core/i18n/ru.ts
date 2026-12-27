@@ -9,6 +9,9 @@ export const ru = {
     retry: 'Обновить',
     loading: 'Загрузка...',
     showMore: 'Показать ещё',
+    back: 'Назад',
+    more: 'Ещё',
+    close: 'Закрыть',
   },
   tabs: {
     map: 'Карта',
@@ -43,6 +46,9 @@ export const ru = {
     nearbyError: 'Не удалось загрузить фото рядом',
     distanceM: '%{distance} м',
     distanceKm: '%{distance} км',
+    googleSearchLimitTitle: 'Лимит поиска Google исчерпан',
+    googleSearchLimitText:
+      'Поиск мест в Google платный, а приложение бесплатное, поэтому у поиска Google есть суточный лимит запросов — общий для всех пользователей. Сейчас он исчерпан, и поиск переключён на LocationIQ.\n\nЛимит обновится в %{time}. После этого Google можно вернуть: %{path}.',
   },
   photo: {
     infoError: 'Не удалось загрузить информацию о фото',
@@ -127,9 +133,21 @@ export const ru = {
     historyTitle: 'История просмотра',
     historyHint: 'История сохраняет последние 1000 просмотренных фотографий',
     favoritesHint: 'Здесь будут отображаться ваши избранные фотографии',
-    removeFromHistory: 'Удалить запись из истории?',
-    removeFromFavorites: 'Удалить запись из избранного?',
+    removeFromHistory: 'Удалить из истории',
+    removeFromFavorites: 'Удалить из избранного',
     selectPhoto: 'Выберите фото для просмотра',
+    lists: 'Альбомы',
+    saveToList: 'Сохранить в альбом',
+    newList: 'Новый альбом',
+    createList: 'Создать новый альбом',
+    listName: 'Название альбома',
+    create: 'Создать',
+    addHint: 'Нажмите на сердечко на фото, чтобы сохранить его в альбом',
+    emptyList: 'В этом альбоме пока нет фотографий',
+    renameList: 'Переименовать альбом',
+    deleteList: 'Удалить альбом',
+    deleteListQuestion: 'Удалить альбом «%{name}»?',
+    removeFromList: 'Удалить из альбома',
   },
   news: {
     posts: 'Посты',
@@ -167,6 +185,9 @@ export const ru = {
     markerHint: 'Выбор типа маркера на Google Maps.',
     mapProviderSection: 'Картографический сервис',
     mapProviderHint: 'Какой сервис рисует карту.',
+    placeSearchSection: 'Поиск мест',
+    placeSearchHint:
+      'Какой сервис ищет места на карте.',
     yandexConsent:
       'Когда карту показывает Яндекс, он получает ваш IP-адрес, идентификатор устройства и геопозицию и обрабатывает их по своим условиям. Выбрать Яндекс Карты?',
     yandexConsentConfirm: 'Выбрать Яндекс Карты',
@@ -203,8 +224,10 @@ export const ru = {
     aboutPastVu: 'О проекте PastVu',
     webVersion: 'Web версия PastVu',
     github: 'GitHub приложения',
-    privacyPolicy: 'Политика конфиденциальности',
     yandexTerms: 'Условия использования сервиса Яндекс Карты',
+    googleNotice:
+      'Функции и контент Google Maps в приложении — Street View, карта Google на Android и поиск мест Google — подчиняются Дополнительным условиям Google Maps/Google Earth и Политике конфиденциальности Google.',
+    googleLicenses: 'Лицензии Google Places SDK',
     osmCopyright: 'OpenStreetMap: авторы и лицензия',
     translationTitle: 'Перевод',
     translationText:

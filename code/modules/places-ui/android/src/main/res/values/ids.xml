@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Where Google's fragments go. Resource IDs, as the fragment manager finds a container by its ID and
+  React Native gives its own views IDs (their tags) from the range View.generateViewId() uses.
+-->
+<resources>
+  <item name="places_ui_search_container" type="id" />
+  <item name="places_ui_card_container" type="id" />
+</resources>

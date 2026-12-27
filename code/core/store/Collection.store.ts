@@ -1,10 +1,5 @@
 import { MMKVStorage } from '../storage/mmkv'
-import {
-	CollectionItem,
-	recordHistory,
-	saveHistory,
-	toCollectionItem
-} from '../services/photoPost'
+import { CollectionItem, recordHistory, saveHistory } from '../services/photoPost'
 import { Store } from './Store'
 
 /** Whether the two lists hold the same entries in the same order. */
@@ -46,15 +41,17 @@ class CollectionStore extends Store {
 		return this.favorites.some(item => item.cid === cid)
 	}
 
-	/** Adds the photo to the favourites, at their top, or takes it out; returns whether it is in. */
-	toggleFavorite(photo: Photo, cid: string): boolean {
-		const wasFavorite = this.isFavorite(cid)
-		this.favorites = wasFavorite
-			? this.favorites.filter(item => item.cid !== cid)
-			: [toCollectionItem(photo, cid), ...this.favorites]
+	/**
+	 * Puts the photo among the favourites, at their top, or takes it out; for the sheet that saves a
+	 * photo to lists, which has the collection's entry rather than the post.
+	 */
+	setFavorite(item: CollectionItem, on: boolean) {
+		if (this.isFavorite(item.cid) === on) return
+		this.favorites = on
+			? [item, ...this.favorites]
+			: this.favorites.filter(entry => entry.cid !== item.cid)
 		MMKVStorage.set('Favorites', this.favorites)
 		this.emit()
-		return !wasFavorite
 	}
 
 	/** Through saveHistory, so the photo leaves the iOS widgets too. */

@@ -14,6 +14,8 @@ import { lt } from './lt'
 import { sr } from './sr'
 import { hr } from './hr'
 import { fr } from './fr'
+import { es } from './es'
+import { pt } from './pt'
 
 type Dictionary = Record<string, unknown>
 
@@ -34,6 +36,8 @@ const dictionaries: Record<AppLocale, Dictionary> = {
   sr,
   hr,
   fr,
+  es,
+  pt,
 }
 
 type PluralForm = 'zero' | 'one' | 'few' | 'other'
@@ -90,7 +94,8 @@ const PLURAL_RULES: Partial<Record<AppLocale, (count: number) => PluralForm>> = 
   fr: count => (count <= 1 ? 'one' : 'other'),
 }
 
-// English, German, Hungarian, Finnish and Estonian: only exactly 1 is singular.
+// English, German, Hungarian, Finnish, Estonian, Spanish and Brazilian Portuguese: only exactly 1
+// is singular. (CLDR has Portuguese 0 singular too, but Brazilian interfaces write "0 fotos".)
 const defaultPlural = (count: number): PluralForm => (count === 1 ? 'one' : 'other')
 
 // A plural entry ({ one, other }) is a leaf too: callers pass its parent key plus a count.
@@ -174,6 +179,8 @@ const LOCALE_TAGS: Record<string, string> = {
   sr: 'sr-Cyrl-RS',
   hr: 'hr-HR',
   fr: 'fr-FR',
+  es: 'es-ES',
+  pt: 'pt-BR',
 }
 
 /** BCP 47 tag for `Intl` and `toLocaleString`. */

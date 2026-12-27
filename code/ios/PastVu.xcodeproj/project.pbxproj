@@ -10,6 +10,8 @@
 		0C5A1AAAA28C428F8834252B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C8F8B537C00D451EB8EE9EAF /* InfoPlist.strings */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		17746F8B909F4D0E8AAF8DF3 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 3B5DACB1F0AC45ACB09443C6 /* InfoPlist.strings */; };
+		1F298EFF8CFD83DFAA2DB7EA /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F463BED366B730FF9B7D608F /* InfoPlist.strings */; };
+		B732E5C4A13BE1E77451E2AF /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 2E0556BD15B7E9308CBA8FCF /* InfoPlist.strings */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
 		4C58A3888E9E4E65B40AED5A /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = FA4BB92058CD468FAD8CF637 /* InfoPlist.strings */; };
 		4E7D8CC94CF94963ABF8E6A3 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 68C7B008B12A47B98B03DE5A /* InfoPlist.strings */; };
@@ -19,16 +21,18 @@
 		72795ACC405B1AB7D67DCBE7 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33425ADA52C56671BA08092D /* ExpoModulesProvider.swift */; };
 		7B1BA5D415A4B71081133A25 /* libPods-PastVu.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2EA2622EFDF7E09D6B3C3850 /* libPods-PastVu.a */; };
 		8BB243385BFC460F9269716D /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F1854E82B8C348AB88BE8606 /* InfoPlist.strings */; };
+		912248A6688C471C8AD3362F /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 96FFECFC467E4A0DA0A425FF /* InfoPlist.strings */; };
 		91590C4751D34BDE8E9CC1A6 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7B0E81B4AF864B01B7F44A63 /* InfoPlist.strings */; };
 		9A273749B5774CE09480A76E /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4556D9EB98B347338EF3CAEB /* InfoPlist.strings */; };
 		9EC53CA07D884C019CDEB9E6 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5D9D576D181B46FDBCFD7A2A /* InfoPlist.strings */; };
 		A10F860AC9674714A399A310 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C36F6D6754624D3A954F57D9 /* InfoPlist.strings */; };
 		B39A2CB998484A46B63F7F6B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = E6DD0BD1D6AE4E1BA36720C4 /* InfoPlist.strings */; };
+		B5CAF0834280D38A087F2FE7 /* GooglePlacesUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 995A65C43740250BE7843DAA /* GooglePlacesUI.swift */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 		C49C284C71C84327ABDB5416 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F757A517F1C94ABFB79ABE88 /* InfoPlist.strings */; };
 		D3D9F040AC6108845531DEE3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D3D1352298111C7D5AD67932 /* PrivacyInfo.xcprivacy */; };
+		DF18B349059FD69C3DB72FF2 /* GooglePlacesSwift in Frameworks */ = {isa = PBXBuildFile; productRef = DAF80950831BA255D6476ED6 /* GooglePlacesSwift */; };
 		F08EB113820B4EA79873CD23 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F4818CE6A8F14C728B8B0D66 /* InfoPlist.strings */; };
-		912248A6688C471C8AD3362F /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 96FFECFC467E4A0DA0A425FF /* InfoPlist.strings */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
 		F11748442D0307B40044C1D9 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748432D0307B40044C1D9 /* SceneDelegate.swift */; };
 		FBCBA6A1F0194157A6834C89 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C7A2760BA6ED4134AFC8AA3A /* InfoPlist.strings */; };
@@ -94,6 +98,8 @@
 		5D9D576D181B46FDBCFD7A2A /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = cs.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		68C7B008B12A47B98B03DE5A /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		7B0E81B4AF864B01B7F44A63 /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = fi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		96FFECFC467E4A0DA0A425FF /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = hr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		995A65C43740250BE7843DAA /* GooglePlacesUI.swift */ = {isa = PBXFileReference; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = GooglePlacesUI.swift; path = PastVu/GooglePlacesUI.swift; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = PastVu/SplashScreen.storyboard; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
 		C36F6D6754624D3A954F57D9 /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = pl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -108,8 +114,9 @@
 		F11748432D0307B40044C1D9 /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = PastVu/SceneDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* PastVu-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.c.h; name = "PastVu-Bridging-Header.h"; path = "PastVu/PastVu-Bridging-Header.h"; sourceTree = "<group>"; };
 		F1854E82B8C348AB88BE8606 /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F463BED366B730FF9B7D608F /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		2E0556BD15B7E9308CBA8FCF /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		F4818CE6A8F14C728B8B0D66 /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = sr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		96FFECFC467E4A0DA0A425FF /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = hr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		F757A517F1C94ABFB79ABE88 /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = hu.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		FA4BB92058CD468FAD8CF637 /* InfoPlist.strings */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = lt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		FBE2D5F3D8EB79A4815F49C3 /* Pods-PastVu.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PastVu.release.xcconfig"; path = "Target Support Files/Pods-PastVu/Pods-PastVu.release.xcconfig"; sourceTree = "<group>"; };
@@ -173,6 +180,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7B1BA5D415A4B71081133A25 /* libPods-PastVu.a in Frameworks */,
+				DF18B349059FD69C3DB72FF2 /* GooglePlacesSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -195,6 +203,7 @@
 			children = (
 				F11748412D0307B40044C1D9 /* AppDelegate.swift */,
 				F11748432D0307B40044C1D9 /* SceneDelegate.swift */,
+				995A65C43740250BE7843DAA /* GooglePlacesUI.swift */,
 				F11748442D0722820044C1D9 /* PastVu-Bridging-Header.h */,
 				BB2F792B24A3F905000567C9 /* Supporting */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
@@ -259,6 +268,15 @@
 				FA4BB92058CD468FAD8CF637 /* InfoPlist.strings */,
 			);
 			name = lt.lproj;
+			path = "";
+			sourceTree = "<group>";
+		};
+		3BB7DE6D3D3847F1A14D1621 /* hr.lproj */ = {
+			isa = PBXGroup;
+			children = (
+				96FFECFC467E4A0DA0A425FF /* InfoPlist.strings */,
+			);
+			name = hr.lproj;
 			path = "";
 			sourceTree = "<group>";
 		};
@@ -350,21 +368,30 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		8C53B8A67F9686D0CD9D50C7 /* es.lproj */ = {
+			isa = PBXGroup;
+			children = (
+				F463BED366B730FF9B7D608F /* InfoPlist.strings */,
+			);
+			name = es.lproj;
+			path = "";
+			sourceTree = "<group>";
+		};
+		D2580219C0C64F473356D426 /* pt.lproj */ = {
+			isa = PBXGroup;
+			children = (
+				2E0556BD15B7E9308CBA8FCF /* InfoPlist.strings */,
+			);
+			name = pt.lproj;
+			path = "";
+			sourceTree = "<group>";
+		};
 		8E41E58E4BB1436E8364A68E /* sr.lproj */ = {
 			isa = PBXGroup;
 			children = (
 				F4818CE6A8F14C728B8B0D66 /* InfoPlist.strings */,
 			);
 			name = sr.lproj;
-			path = "";
-			sourceTree = "<group>";
-		};
-		3BB7DE6D3D3847F1A14D1621 /* hr.lproj */ = {
-			isa = PBXGroup;
-			children = (
-				96FFECFC467E4A0DA0A425FF /* InfoPlist.strings */,
-			);
-			name = hr.lproj;
 			path = "";
 			sourceTree = "<group>";
 		};
@@ -405,6 +432,8 @@
 				8E41E58E4BB1436E8364A68E /* sr.lproj */,
 				3BB7DE6D3D3847F1A14D1621 /* hr.lproj */,
 				C6E3999CE9544D7D9E4FEB44 /* fr.lproj */,
+				8C53B8A67F9686D0CD9D50C7 /* es.lproj */,
+				D2580219C0C64F473356D426 /* pt.lproj */,
 			);
 			name = Supporting;
 			path = PastVu/Supporting;
@@ -477,6 +506,7 @@
 			name = PastVu;
 			packageProductDependencies = (
 				CCA18CD22DCFC78B74F347F6 /* MapLibre */,
+				DAF80950831BA255D6476ED6 /* GooglePlacesSwift */,
 			);
 			productName = PastVu;
 			productReference = 13B07F961A680F5B00A75B9A /* PastVu.app */;
@@ -555,6 +585,7 @@
 			mainGroup = 83CBB9F61A601CBA00E9B192;
 			packageReferences = (
 				D73B98EE5EF772B2ED3DEC80 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */,
+				D26A76F64430EEE6D1A2B501 /* XCRemoteSwiftPackageReference "ios-places-sdk" */,
 			);
 			productRefGroup = 83CBBA001A601CBA00E9B192 /* Products */;
 			projectDirPath = "";
@@ -591,6 +622,8 @@
 				F08EB113820B4EA79873CD23 /* InfoPlist.strings in Resources */,
 				912248A6688C471C8AD3362F /* InfoPlist.strings in Resources */,
 				8BB243385BFC460F9269716D /* InfoPlist.strings in Resources */,
+				1F298EFF8CFD83DFAA2DB7EA /* InfoPlist.strings in Resources */,
+				B732E5C4A13BE1E77451E2AF /* InfoPlist.strings in Resources */,
 				6FB8BB59093F83561B407AB4 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -673,6 +706,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "# Strip dev-launcher-specific local network permission keys from non-Debug builds\n# This only removes _expo._tcp Bonjour services and the dev-launcher usage description.\n# Other Bonjour services and custom descriptions are preserved for production use.\n\nif [ \"$CONFIGURATION\" != \"Debug\" ]; then\n  PLIST_PATH=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n  if [ -f \"$PLIST_PATH\" ]; then\n    # Check if NSBonjourServices exists\n    if /usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" >/dev/null 2>&1; then\n      # Get the count of services\n      COUNT=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null | grep \"^    \" | wc -l | tr -d ' ')\n\n      # Remove _expo._tcp\n      for ((i=COUNT-1; i>=0; i--)); do\n        SERVICE=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices:$i\" \"$PLIST_PATH\" 2>/dev/null || echo \"\")\n        if echo \"$SERVICE\" | grep -q \"_expo._tcp\"; then\n          /usr/libexec/PlistBuddy -c \"Delete :NSBonjourServices:$i\" \"$PLIST_PATH\" 2>/dev/null || true\n        fi\n      done\n\n      # If the array is now empty, remove it entirely\n      REMAINING=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null | grep \"^    \" | wc -l | tr -d ' ')\n      if [ \"$REMAINING\" -eq \"0\" ]; then\n        /usr/libexec/PlistBuddy -c \"Delete :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null || true\n      fi\n    fi\n\n    # Only delete the description if it matches the dev-launcher default text\n    DESC=$(/usr/libexec/PlistBuddy -c \"Print :NSLocalNetworkUsageDescription\" \"$PLIST_PATH\" 2>/dev/null || echo \"\")\n    if echo \"$DESC\" | grep -q \"Expo Dev Launcher\"; then\n      /usr/libexec/PlistBuddy -c \"Delete :NSLocalNetworkUsageDescription\" \"$PLIST_PATH\" 2>/dev/null || true\n    fi\n  fi\nfi\n";
+		};
+		5C5A9E1D7A4B4C0DAA11BB22 /* Strip the prebuilt frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Strip the prebuilt frameworks";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/strip-frameworks.sh\"\n";
 		};
 		800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -793,25 +845,6 @@
 			shellPath = /bin/sh;
 			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-PastVu/expo-configure-project.sh\"\n";
 		};
-		5C5A9E1D7A4B4C0DAA11BB22 /* Strip the prebuilt frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Strip the prebuilt frameworks";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"$SRCROOT/strip-frameworks.sh\"\n";
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -821,6 +854,7 @@
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
 				F11748442D0307B40044C1D9 /* SceneDelegate.swift in Sources */,
+				B5CAF0834280D38A087F2FE7 /* GooglePlacesUI.swift in Sources */,
 				72795ACC405B1AB7D67DCBE7 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -863,7 +897,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = PastVu;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = PastVu/PastVu.entitlements;
-				CURRENT_PROJECT_VERSION = 78;
+				CURRENT_PROJECT_VERSION = 81;
 				DEVELOPMENT_TEAM = 989AHJ2KDZ;
 				ENABLE_BITCODE = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -877,7 +911,7 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.4;
-				MARKETING_VERSION = 2.11.0;
+				MARKETING_VERSION = 2.12.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -902,7 +936,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = PastVu;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = PastVu/PastVu.entitlements;
-				CURRENT_PROJECT_VERSION = 78;
+				CURRENT_PROJECT_VERSION = 81;
 				DEVELOPMENT_TEAM = 989AHJ2KDZ;
 				INFOPLIST_FILE = PastVu/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
@@ -911,7 +945,7 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.4;
-				MARKETING_VERSION = 2.11.0;
+				MARKETING_VERSION = 2.12.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -1076,7 +1110,7 @@
 				CODE_SIGN_ENTITLEMENTS = ../targets/widget/generated.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 78;
+				CURRENT_PROJECT_VERSION = 81;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 989AHJ2KDZ;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -1090,7 +1124,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.11.0;
+				MARKETING_VERSION = 2.12.0;
 				MTL_FAST_MATH = YES;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.pelixpng.PastVuApp.widget;
@@ -1118,7 +1152,7 @@
 				CODE_SIGN_ENTITLEMENTS = ../targets/watch/generated.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 78;
+				CURRENT_PROJECT_VERSION = 81;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"../targets/watch/preview\"";
 				DEVELOPMENT_TEAM = 989AHJ2KDZ;
@@ -1133,7 +1167,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.11.0;
+				MARKETING_VERSION = 2.12.0;
 				MTL_FAST_MATH = YES;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.pelixpng.PastVuApp.watch;
@@ -1161,7 +1195,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_ENTITLEMENTS = ../targets/widget/generated.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 78;
+				CURRENT_PROJECT_VERSION = 81;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 989AHJ2KDZ;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -1175,7 +1209,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.11.0;
+				MARKETING_VERSION = 2.12.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
@@ -1203,7 +1237,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_ENTITLEMENTS = ../targets/watch/generated.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 78;
+				CURRENT_PROJECT_VERSION = 81;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_ASSET_PATHS = "\"../targets/watch/preview\"";
 				DEVELOPMENT_TEAM = 989AHJ2KDZ;
@@ -1218,7 +1252,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.11.0;
+				MARKETING_VERSION = 2.12.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
@@ -1277,6 +1311,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		D26A76F64430EEE6D1A2B501 /* XCRemoteSwiftPackageReference "ios-places-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googlemaps/ios-places-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 11.2.0;
+			};
+		};
 		D73B98EE5EF772B2ED3DEC80 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
@@ -1292,6 +1334,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = D73B98EE5EF772B2ED3DEC80 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */;
 			productName = MapLibre;
+		};
+		DAF80950831BA255D6476ED6 /* GooglePlacesSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D26A76F64430EEE6D1A2B501 /* XCRemoteSwiftPackageReference "ios-places-sdk" */;
+			productName = GooglePlacesSwift;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

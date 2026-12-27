@@ -13,7 +13,9 @@ import {
 } from '../../core/components/translate/TranslateButton'
 import type { PhotoPostModel } from './photoPostModel'
 import TranslationStore from '../../core/store/Translation.store'
+import LocaleStore from '../../core/store/Locale.store'
 import { useStore } from '../../core/store/Store'
+import { t } from '../../core/i18n'
 import { HEADER_BUTTONS, HEADER_GAP, headerGap } from '../../core/utils/headerGap'
 
 /** What the translate button works on: the photo's title and description. */
@@ -59,6 +61,8 @@ export const PanePhotoActions: FC<PanePhotoActionsProps> = memo(
 	({ model, post, sharedWithCompare = false, width, style }) => {
 		useStore(model)
 		useStore(TranslationStore)
+		// The heart is named for screen readers in the app's language.
+		useStore(LocaleStore)
 		const { colors } = useTheme()
 		const comparing = sharedWithCompare && !!model.compareMode
 		const forPost = !comparing
@@ -89,9 +93,10 @@ export const PanePhotoActions: FC<PanePhotoActionsProps> = memo(
 				/>
 				<Spacer width={spacing} />
 				<HeaderIconButton
-					name={model.isFavorite ? 'favorite' : 'favorite-border'}
+					name={model.isSaved ? 'favorite' : 'favorite-border'}
 					color={colors.textFirst}
-					onPress={model.toggleFavorite}
+					onPress={model.openSaveToList}
+					accessibilityLabel={t('collection.saveToList')}
 				/>
 				<Spacer width={spacing} />
 				<HeaderIconButton name="save-alt" color={colors.textFirst} onPress={model.saveImage} />

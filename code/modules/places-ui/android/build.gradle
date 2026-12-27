@@ -1,0 +1,67 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+group = 'expo.modules.placesui'
+version = '1.0.0'
+
+// 5.3.0: the first with the Advanced components, whose buttons can go, and the last without Jetpack
+// Compose (6.x pulls it in, and Kotlin 2.4's standard library, newer than this project's compiler
+// reads).
+def placesSdk = 'com.google.android.libraries.places:places:5.3.0'
+
+android {
+  namespace 'expo.modules.placesui'
+  compileSdk rootProject.ext.compileSdkVersion
+
+  defaultConfig {
+    minSdk rootProject.ext.minSdkVersion
+  }
+
+  kotlinOptions {
+    jvmTarget = '17'
+  }
+}
+
+dependencies {
+  implementation project(':expo-modules-core')
+  // Google's place search and place card (Places UI Kit).
+  implementation placesSdk
+  // The coroutines Places 5.3.0 was built against, whatever its POM says (1.8.0): its code calls
+  // Job.cancel$default as a static method of Job, which coroutines has only from 1.11.0 (built by
+  // Kotlin 2.2); 1.10.2, which the app resolves otherwise, keeps it in Job$DefaultImpls. Without it
+  // every search after the first (each letter typed) throws NoSuchMethodError in Google's list, which
+  // then loads forever.
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
+}
+
+// The SDK's open-source licences for the About screen, as iOS's SDK gives them: read from its AAR
+// (third_party_licenses.txt, and .json with each library's place in it) at build time, so they follow
+// the version; each licence text once, under the libraries it covers (100 libraries, 20 texts).
+def placesLicensesDir = layout.buildDirectory.dir('generated/placesLicenses')
+def placesAar = configurations.detachedConfiguration(dependencies.create("${placesSdk}@aar"))
+def placesLicenses = tasks.register('generatePlacesLicenses') {
+  inputs.files(placesAar)
+  outputs.dir(placesLicensesDir)
+  doLast {
+    def zip = new java.util.zip.ZipFile(placesAar.singleFile)
+    try {
+      def text = zip.getInputStream(zip.getEntry('third_party_licenses.txt')).bytes
+      def spans = new groovy.json.JsonSlurper()
+        .parse(zip.getInputStream(zip.getEntry('third_party_licenses.json')), 'UTF-8')
+      def libraries = new LinkedHashMap<String, List<String>>()
+      spans.each { name, span ->
+        def licence = new String(text, span.start as int, span.length as int, 'UTF-8').trim()
+        libraries.computeIfAbsent(licence) { [] } << name
+      }
+      def out = placesLicensesDir.get().file('places_licenses.txt').asFile
+      out.parentFile.mkdirs()
+      out.setText(libraries.collect { licence, names -> "${names.join(', ')}:\n\n${licence}" }
+        .join('\n\n\n'), 'UTF-8')
+    } finally {
+      zip.close()
+    }
+  }
+}
+// A plain directory (AGP takes no provider here); preBuild makes it before the assets merge.
+android.sourceSets.main.assets.srcDir(placesLicensesDir.get().asFile)
+tasks.named('preBuild') { dependsOn placesLicenses }

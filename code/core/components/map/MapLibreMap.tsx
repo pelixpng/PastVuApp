@@ -48,8 +48,8 @@ type Props = {
 	onGoToLocation: (lat: number, lng: number) => void
 	/**
 	 * How far up from the map's bottom edge something covers it, in points: its panel, or the
-	 * nearby-photos sheet. Without it, the years slider does (iPhone Duo's cover display). The credit
-	 * goes just above it.
+	 * nearby-photos sheet. Without it, as much as the old years slider did. The credit goes just above
+	 * it.
 	 */
 	bottomInset?: number
 	/** In a wide window, the column with the panel: the credit keeps to its right edge. */

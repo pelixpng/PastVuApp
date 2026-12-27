@@ -9,6 +9,9 @@ export const sr = {
     retry: 'Покушај поново',
     loading: 'Учитавање…',
     showMore: 'Прикажи више',
+    back: 'Назад',
+    more: 'Још радњи',
+    close: 'Затвори',
   },
   tabs: {
     map: 'Мапа',
@@ -43,6 +46,9 @@ export const sr = {
     nearbyError: 'Није успело учитавање фотографија у близини',
     distanceM: '%{distance} м',
     distanceKm: '%{distance} км',
+    googleSearchLimitTitle: 'Лимит Google претраге је исцрпљен',
+    googleSearchLimitText:
+      'Претрага места у услузи Google се плаћа, а апликација је бесплатна, па Google претрага има дневни лимит упита — заједнички за све кориснике. Лимит је сада исцрпљен и претрага је пребачена на LocationIQ.\n\nЛимит ће се обновити у %{time}. Након тога можете да се вратите на Google: %{path}.',
   },
   photo: {
     infoError: 'Није успело учитавање података о фотографији',
@@ -127,9 +133,21 @@ export const sr = {
     historyTitle: 'Историја прегледа',
     historyHint: 'Историја чува последњих 1000 прегледаних фотографија',
     favoritesHint: 'Овде ће се појавити фотографије које сте додали у омиљене',
-    removeFromHistory: 'Уклонити запис из историје?',
-    removeFromFavorites: 'Уклонити запис из омиљених?',
+    removeFromHistory: 'Уклони из историје',
+    removeFromFavorites: 'Уклони из омиљених',
     selectPhoto: 'Изаберите фотографију за преглед',
+    lists: 'Албуми',
+    saveToList: 'Додај у албум',
+    newList: 'Нови албум',
+    createList: 'Направи нови албум',
+    listName: 'Назив албума',
+    create: 'Направи',
+    addHint: 'Додирните срце на фотографији да бисте је додали у албум',
+    emptyList: 'У овом албуму још нема фотографија',
+    renameList: 'Преименуј албум',
+    deleteList: 'Обриши албум',
+    deleteListQuestion: 'Обрисати албум „%{name}“?',
+    removeFromList: 'Уклони из албума',
   },
   news: {
     posts: 'Објаве',
@@ -167,6 +185,9 @@ export const sr = {
     markerHint: 'Стил ознака на Google мапама.',
     mapProviderSection: 'Сервис мапа',
     mapProviderHint: 'Који сервис црта мапу.',
+    placeSearchSection: 'Претрага места',
+    placeSearchHint:
+      'Који сервис тражи места на мапи.',
     yandexConsent:
       'Када мапу приказује Yandex, он добија вашу IP адресу, идентификатор уређаја и локацију и обрађује их према својим условима. Изабрати Yandex Maps?',
     yandexConsentConfirm: 'Изабери Yandex Maps',
@@ -203,8 +224,10 @@ export const sr = {
     aboutPastVu: 'О PastVu',
     webVersion: 'PastVu на вебу',
     github: 'Код апликације на GitHub-у',
-    privacyPolicy: 'Политика приватности',
     yandexTerms: 'Услови коришћења Yandex Maps',
+    googleNotice:
+      'На функције и садржај Google Maps у апликацији — Street View, Google мапу на Android-у и Google претрагу места — примењују се Додатни услови коришћења за Google Maps/Google Earth и Google политика приватности.',
+    googleLicenses: 'Лиценце за Google Places SDK',
     osmCopyright: 'OpenStreetMap: аутори и лиценца',
     translationTitle: 'Превод',
     translationText:

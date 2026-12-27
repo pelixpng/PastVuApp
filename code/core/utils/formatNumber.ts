@@ -1,4 +1,4 @@
-import { localeTag, t } from '../i18n'
+import { localeTag, t, type TranslationKey } from '../i18n'
 
 /** A number grouped the way the current language writes it: 28 407, 28,407. */
 export const formatNumber = (value: number, options?: Intl.NumberFormatOptions): string => {
@@ -10,6 +10,11 @@ export const formatNumber = (value: number, options?: Intl.NumberFormatOptions):
       : value.toFixed(options.maximumFractionDigits)
   }
 }
+
+/** A plural phrase such as "28 407 comments", with the number grouped the way the language writes it. */
+export const countPhrase = (key: TranslationKey, count: number): string =>
+  // `t` prints the bare number; only the digits change, so the plural form stays right.
+  t(key, { count }).replace(String(count), formatNumber(count))
 
 /**
  * A distance for a list: metres under a kilometre (in tens from 100 m), then kilometres with one

@@ -1,6 +1,6 @@
-import { Keyboard, Platform, StyleSheet, View } from 'react-native'
+import { Alert, Keyboard, Platform, StyleSheet, View } from 'react-native'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useTheme } from 'expo-router'
+import { useIsFocused, useTheme } from 'expo-router'
 import { useNavigationState } from 'expo-router/react-navigation'
 import { useBottomTabBarHeight } from 'expo-router/js-tabs'
 import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -13,8 +13,8 @@ import {
 	searchFieldBesideCamera
 } from '../../core/components/map/SearchPlace'
 import { YandexMaps } from '../../core/components/map/YandexMaps'
-import { YearsSlider } from '../../core/components/map/YearsSlider'
 import { Portal } from '../../core/components/ui/portal/Portal'
+import { localeTag, t } from '../../core/i18n'
 import { TAB_ROUTES } from '../../core/navigation/routes'
 import MapStore from '../../core/store/Map.store'
 import { mapSession } from '../../core/store/MapSession'
@@ -25,6 +25,7 @@ import TranslationStore, {
 } from '../../core/store/Translation.store'
 import { topOnUnfoldedCameraLine } from '../../core/utils/sideCamera'
 import { ReservedRegionsView, ScreenRect, refreshWindowRegion } from '../../modules/window-region'
+import { GooglePlaceChoice, isGooglePlaceSearchAvailable } from '../../modules/places-ui'
 import { useCompareHandOver, usePhotoPost } from '../photo/photoPostModel'
 import {
 	useBeforeWidthChange,
@@ -40,6 +41,9 @@ import { StreetViewNotice, YandexTranslationNotice } from './MapHiddenNotice'
 import { MapPanelCard } from './MapPanel'
 import { MapPhotoPanel, PHOTO_PANEL_SLIDE_MS } from './MapPhotoPanel'
 import { MapProviderSheet } from './MapProviderSheet'
+import { GooglePlaceOverlay } from './GooglePlaceOverlay'
+import { GooglePlaceSearch } from './GooglePlaceSearch'
+import { nextGoogleQuotaReset } from './googleQuota'
 import {
 	compactMapBottomInset,
 	compactSheetGeometry,
@@ -53,10 +57,13 @@ import {
 	mapPanel,
 	panelGeometry,
 	PanelStop,
-	useMapPanelMode,
+	useDuoCover,
 	useMapPanelStops
 } from './panelState'
 import { useMapOpen } from './open'
+
+/** Above the panel or slider for the map's logo and its legal link, which Google's list leaves in sight. */
+const MAP_LOGO_ROOM = 32
 
 /**
  * The map tab, in either width. The map runs down to the bottom of the screen, behind the panel with
@@ -66,9 +73,8 @@ import { useMapOpen } from './open'
  * the panel stand in the left column, a photo's post in a panel over the right of the map, with the
  * map covered beside then-and-now (any map but Google's) and beside a translation (Yandex's).
  *
- * iPhone Duo's cover display keeps the older form for now: the field always there (beside the
- * camera), the map down to the tab bar, the years slider across its bottom and the round buttons over
- * it.
+ * iPhone Duo's cover display has the panel without the buttons, which stand in its vertical bar
+ * (see useCoverStrip), as does the search field's button.
  *
  * One screen for both, and the native map keeps its place in it, the third child whatever the
  * width: everything that depends on the width comes after it, and what comes before does not. So a
@@ -170,14 +176,17 @@ export const MapScreen = memo(() => {
 		[columnLeft, columnWidth]
 	)
 	const column = wide ? fieldColumn : undefined
-	// The years slider, the buttons and the tab bar as one panel (see useMapPanelMode); in a wide
-	// window always.
-	const panel = useMapPanelMode()
+	// The years slider, the buttons and the tab bar as one panel (see panelState); on iPhone Duo's
+	// cover display the buttons are in its vertical bar instead (see useCoverStrip).
+	const cover = useDuoCover()
 	const panelStop = useStore(mapPanel, current => current.stop)
-	const panelSizes = useMemo(() => panelGeometry(tabBarHeight, bottom), [tabBarHeight, bottom])
+	const panelSizes = useMemo(
+		() => panelGeometry(tabBarHeight, bottom, !cover),
+		[tabBarHeight, bottom, cover]
+	)
 	// How high the panel stands where it rests, from the bottom of the screen.
 	const panelTop = panelSizes.heights[panelStop]
-	useMapPanelStops(panel, panelSizes, mapCover !== null)
+	useMapPanelStops(panelSizes, mapCover !== null)
 	const geometry: SheetGeometry = useMemo(
 		() =>
 			wide
@@ -198,10 +207,94 @@ export const MapScreen = memo(() => {
 		collapsedHeight,
 		expandedHeight
 	)
-	// A button brings the search field, away until then and again once it loses focus.
-	const [searchOpen, setSearchOpen] = useState(false)
-	const openSearch = useCallback(() => setSearchOpen(true), [])
-	const closeSearch = useCallback(() => setSearchOpen(false), [])
+	// A button brings the search field, away until then and again once it loses focus. With Google's
+	// search picked in the settings it brings Google's: the app's field with Google's list under it.
+	const [searchOpen, setSearchOpen] = useState<'own' | 'google' | null>(null)
+	// The place chosen in Google's list when the list did not say where it is: Google's card for it
+	// does. Keyed by each choice, so the same place chosen again brings the map back to it.
+	const [googlePlace, setGooglePlace] = useState<{ id: string; choice: number } | null>(null)
+	const googleChoice = useRef(0)
+	// Each press of the search button: an open field that has lost its focus takes it again.
+	const [searchFocus, setSearchFocus] = useState(0)
+	const openSearch = useCallback(() => {
+		// One card at a time, and none left to pull the map back once a search has moved it.
+		setGooglePlace(null)
+		setSearchFocus(press => press + 1)
+		setSearchOpen(
+			MapStore.placeSearch === 'google' && isGooglePlaceSearchAvailable() ? 'google' : 'own'
+		)
+	}, [])
+	// Which field is open, for the quota alert's OK: by then the search may have been closed or the
+	// map hidden.
+	const searchOpenNow = useRef(searchOpen)
+	useEffect(() => {
+		searchOpenNow.current = searchOpen
+	}, [searchOpen])
+	// Google's search failed: LocationIQ's takes over with the text typed, searching it at once.
+	// Google's daily quota used up (kept within the free monthly usage, for all users together):
+	// LocationIQ's is picked in the settings for good, where Google can be picked again, and the
+	// alert says why and when the quota starts again; LocationIQ's field opens once the alert is
+	// gone, as the alert would take its focus and close it, and only if Google's is still open.
+	// Anything else (no connection, say): LocationIQ's for this search only.
+	const fallBackToOwnSearch = useCallback(
+		(text: string, quotaUsedUp: boolean) => {
+			const openOwn = () => {
+				map.placeSearch.setQuery(text)
+				setSearchOpen('own')
+			}
+			if (!quotaUsedUp) {
+				openOwn()
+				return
+			}
+			MapStore.setPlaceSearch('locationiq')
+			Alert.alert(
+				t('map.googleSearchLimitTitle'),
+				t('map.googleSearchLimitText', {
+					time: new Intl.DateTimeFormat(localeTag(), {
+						hour: 'numeric',
+						minute: '2-digit'
+					}).format(nextGoogleQuotaReset()),
+					path: [
+						t('tabs.settings'),
+						t('settingsMenu.general'),
+						t('appSettings.placeSearchSection')
+					].join(' → ')
+				}),
+				[
+					{
+						text: 'OK',
+						onPress: () => {
+							if (searchOpenNow.current === 'google') openOwn()
+						}
+					}
+				]
+			)
+		},
+		[map]
+	)
+	const chooseGooglePlace = useCallback(
+		(choice: GooglePlaceChoice) => {
+			setSearchOpen(null)
+			if (choice.latitude !== undefined && choice.longitude !== undefined) {
+				map.goToGooglePlace(choice.latitude, choice.longitude)
+				return
+			}
+			// The nearby sheet, pulled up, would cover the card's bottom.
+			if (nearby.open) nearby.close()
+			googleChoice.current += 1
+			setGooglePlace({ id: choice.placeId, choice: googleChoice.current })
+		},
+		[map, nearby]
+	)
+	const closeSearch = useCallback(() => setSearchOpen(null), [])
+	const closeGooglePlace = useCallback(() => setGooglePlace(null), [])
+	// The sheet pulled up over the card would hide Google's attribution: the card goes as it opens,
+	// and Google's list, which stays after the keyboard's search key, would cover the sheet.
+	useEffect(() => {
+		if (!nearbyOpen) return
+		closeGooglePlace()
+		setSearchOpen(open => (open === 'google' ? null : open))
+	}, [nearbyOpen, closeGooglePlace])
 	const [pickingProvider, setPickingProvider] = useState(false)
 	const pickProvider = useCallback(() => setPickingProvider(true), [])
 	const closeProviders = useCallback(() => setPickingProvider(false), [])
@@ -209,11 +302,12 @@ export const MapScreen = memo(() => {
 	// belongs to a button of the old form.
 	useBeforeWidthChange(() => {
 		closeSearch()
+		closeGooglePlace()
 		closeProviders()
 	})
 	const buttonRow = useMemo(
 		() =>
-			panel ? (
+			cover ? undefined : (
 				<MapButtonRow
 					nearbyOpen={nearbyOpen}
 					onToggleNearby={nearby.toggle}
@@ -221,22 +315,27 @@ export const MapScreen = memo(() => {
 					onSearch={openSearch}
 					onPickProvider={pickProvider}
 				/>
-			) : undefined,
-		[panel, nearbyOpen, nearby, map, openSearch, pickProvider]
+			),
+		[cover, nearbyOpen, nearby, map, openSearch, pickProvider]
 	)
 	// The narrow sheet draws in the tabs' card, under any photo pushed over the tabs, so it only has
 	// to go when another tab is chosen.
 	const isTabSelected = useNavigationState(
 		state => state.routes[state.index]?.name === TAB_ROUTES.Map
 	)
+	// The map is in front: not under a photo pushed over the tabs (narrow).
+	const isFocused = useIsFocused()
 	// An open field does not wait under another tab (with no keyboard on the screen the tab bar stays in
-	// reach) or under the cover, keyboard and all.
-	const searchHidden = !isTabSelected || mapCover !== null
+	// reach), under a photo or under the cover, keyboard and all. Nor does Google's card: Google's
+	// views load again as they come back into the window, each time a request Google bills.
+	const searchHidden = !isTabSelected || !isFocused || mapCover !== null
 	useEffect(() => {
-		if (!searchOpen || !searchHidden) return
+		if (!searchHidden) return
+		closeGooglePlace()
+		if (!searchOpen) return
 		Keyboard.dismiss()
 		closeSearch()
-	}, [searchOpen, searchHidden, closeSearch])
+	}, [searchOpen, searchHidden, closeSearch, closeGooglePlace])
 	// Not while the width changes: the portal's content comes and goes in an effect, so the narrow
 	// sheet would still be in the portal as the wide one mounts, and the two would both set what the
 	// list prefetches and the window's transparent region. The new one mounts once the switch is
@@ -246,7 +345,7 @@ export const MapScreen = memo(() => {
 	// iPhone Duo's cover display: the buttons are in its vertical bar, not while something else is there
 	// or over the map: the search field, an open sheet pulled up to the top.
 	useCoverStrip({
-		cover: !wide && !panel,
+		cover,
 		shown:
 			isTabSelected &&
 			!searchOpen &&
@@ -261,14 +360,18 @@ export const MapScreen = memo(() => {
 	})
 
 	// Android's back button while the map is in front (a photo screen over it takes the button): the
-	// search field first, when there is no keyboard to take the button (one of its own, a stylus); in
-	// a wide window the photo's panel, step by step as the narrow window's photo screen would go (see
+	// search field first, when there is no keyboard to take the button (one of its own, a stylus);
+	// Google's card for a place; in a wide window the photo's panel, step by step as the narrow window's photo screen would go (see
 	// photoPaneStep), then the nearby sheet, which a photo opened from it leaves open, as narrow;
 	// then the app goes.
 	useBackStep(() => {
 		if (searchOpen) {
 			Keyboard.dismiss()
 			closeSearch()
+			return true
+		}
+		if (googlePlace) {
+			closeGooglePlace()
 			return true
 		}
 		if (wide && photoPaneStep('map', post)) return true
@@ -287,9 +390,10 @@ export const MapScreen = memo(() => {
 	const mapBottomInset =
 		geometry.column !== undefined
 			? wideMapBottomInset(restHeight, geometry, panelTop)
-			: panel
-				? (compactMapBottomInset(sheet.logoStop, geometry, 0) ?? panelTop)
-				: compactMapBottomInset(sheet.logoStop, geometry, tabBarHeight)
+			: (compactMapBottomInset(sheet.logoStop, geometry, 0) ?? panelTop)
+	// Where Google's list ends with the keyboard down, from the window's bottom: above the panel and
+	// the map's logo over it.
+	const googleListBottom = (mapBottomInset ?? panelTop) + MAP_LOGO_ROOM
 
 	// The wide map's logo or credit stands in the bottom-right corner, clear of the panel, unless a
 	// photo's panel covers it; it then goes above the column's card, as Apple's always does (its
@@ -307,10 +411,10 @@ export const MapScreen = memo(() => {
 	}, [panelOpen])
 	const attributionCorner = useMemo(
 		() =>
-			wide && panel && !panelOpen && cornerClear
+			wide && !panelOpen && cornerClear
 				? { right: rightInset + 16, bottom: Math.max(bottom, 8) + 8 }
 				: undefined,
-		[wide, panel, panelOpen, cornerClear, rightInset, bottom]
+		[wide, panelOpen, cornerClear, rightInset, bottom]
 	)
 
 	// The round buttons come and go with the width, and the photo's panel may go without its slide:
@@ -340,7 +444,17 @@ export const MapScreen = memo(() => {
 					onOcclusionChange={event => setOcclusions(event.nativeEvent.regions)}
 				/>
 			)}
-			{searchOpen && (
+			{googlePlace && (
+				<GooglePlaceOverlay
+					key={googlePlace.choice}
+					placeId={googlePlace.id}
+					goToLocation={map.goToGooglePlace}
+					onClose={closeGooglePlace}
+					column={column}
+					besideCamera={besideCamera}
+				/>
+			)}
+			{searchOpen === 'own' && (
 				<SearchPlace
 					search={map.placeSearch}
 					goToLocation={map.goToLocation}
@@ -348,6 +462,19 @@ export const MapScreen = memo(() => {
 					column={column}
 					besideCamera={besideCamera}
 					onClose={closeSearch}
+				/>
+			)}
+			{searchOpen === 'google' && (
+				<GooglePlaceSearch
+					near={map.coordinates}
+					onChoice={chooseGooglePlace}
+					onUnavailable={fallBackToOwnSearch}
+					onClose={closeSearch}
+					onFocus={closeNearbyForSearch}
+					column={column}
+					besideCamera={besideCamera}
+					bottomInset={googleListBottom}
+					focusKey={searchFocus}
 				/>
 			)}
 			{provider === 'yandex' ? (
@@ -398,7 +525,7 @@ export const MapScreen = memo(() => {
 					onShowPhoto={showPhoto}
 					onGoToLocation={map.zoomToCluster}
 					wide={wide}
-					toScreenBottom={panel}
+					toScreenBottom
 					bottomInset={mapBottomInset}
 					attributionCorner={attributionCorner}
 				/>
@@ -451,7 +578,8 @@ export const MapScreen = memo(() => {
 					compareReady={compareReady}
 				/>
 			)}
-			{!wide && panel && (
+			{/* Not on iPhone Duo's cover display: its buttons are in its vertical bar. */}
+			{!wide && !cover && (
 				<MapButtons
 					attributionRoom={provider === 'osm' ? OSM_ATTRIBUTION_ROOM : 0}
 					sheetHeight={sheet.height}
@@ -464,18 +592,14 @@ export const MapScreen = memo(() => {
 					rowCoveredAt={panelSizes.heights[PanelStop.Open]}
 				/>
 			)}
-			{panel ? (
-				<MapPanelCard
-					value={map.yearsRange}
-					setValue={map.setYearsRange}
-					geometry={panelSizes}
-					column={column}
-				>
-					{buttonRow}
-				</MapPanelCard>
-			) : (
-				<YearsSlider value={map.yearsRange} setValue={map.setYearsRange} />
-			)}
+			<MapPanelCard
+				value={map.yearsRange}
+				setValue={map.setYearsRange}
+				geometry={panelSizes}
+				column={column}
+			>
+				{buttonRow}
+			</MapPanelCard>
 			{/* Narrow: over the tab bar, which the tab navigator draws above every tab's screen. */}
 			{!wide && isTabSelected && showSheet && (
 				<Portal>

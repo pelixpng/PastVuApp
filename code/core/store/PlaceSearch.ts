@@ -34,6 +34,7 @@ const PLACE_LANGUAGES: Partial<Record<AppLocale, string>> = {
 	de: 'de',
 	cs: 'cs',
 	fr: 'fr',
+	es: 'es',
 	en: 'en',
 	be: 'ru'
 }
@@ -41,7 +42,7 @@ const PLACE_LANGUAGES: Partial<Record<AppLocale, string>> = {
 /**
  * The language places are named in, for an interface language. LocationIQ has names in en, cs,
  * nl, fr, de, id, it, no, pl, es, ru, sv and uk; a Belarusian interface gets Russian names, the
- * closest of those, and the other languages get English.
+ * closest of those, and the other languages (Portuguese among them) get English.
  */
 export const placeSearchLanguage = (locale: AppLocale): string =>
 	PLACE_LANGUAGES[locale] ?? 'en'

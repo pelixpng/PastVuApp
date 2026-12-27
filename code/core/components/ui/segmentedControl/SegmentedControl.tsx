@@ -117,7 +117,11 @@ const SegmentItem: FC<SegmentItemProps> = ({
       style={s.segment}
       onPress={() => onChange(option.value)}
       activeOpacity={0.7}>
+      {/* One line in every language: with three segments on a small phone a long label shrinks to
+          fit rather than wrap and make the control taller. */}
       <Animated.Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
         style={[s.segmentText, isSelected && s.segmentTextSelected, animatedTextStyle]}>
         {option.label}
       </Animated.Text>
@@ -146,6 +150,7 @@ const s = StyleSheet.create({
   segment: {
     flex: 1,
     paddingVertical: 10,
+    paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

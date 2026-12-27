@@ -9,6 +9,9 @@ export const pl = {
     retry: 'Spróbuj ponownie',
     loading: 'Ładowanie…',
     showMore: 'Pokaż więcej',
+    back: 'Wstecz',
+    more: 'Więcej',
+    close: 'Zamknij',
   },
   tabs: {
     map: 'Mapa',
@@ -44,6 +47,9 @@ export const pl = {
     nearbyError: 'Nie udało się wczytać zdjęć w pobliżu',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: 'Wyczerpano limit wyszukiwania Google',
+    googleSearchLimitText:
+      'Wyszukiwanie miejsc w Google jest płatne, a aplikacja jest darmowa, dlatego wyszukiwanie Google ma dzienny limit zapytań — wspólny dla wszystkich użytkowników. Limit został wyczerpany i wyszukiwanie przełączono na LocationIQ.\n\nLimit odnowi się o %{time}. Potem możesz wrócić do Google: %{path}.',
   },
   photo: {
     infoError: 'Nie udało się wczytać informacji o zdjęciu',
@@ -128,9 +134,21 @@ export const pl = {
     historyTitle: 'Historia przeglądania',
     historyHint: 'Historia przechowuje ostatnie 1000 obejrzanych zdjęć',
     favoritesHint: 'Tutaj pojawią się zdjęcia dodane do ulubionych',
-    removeFromHistory: 'Usunąć wpis z historii?',
-    removeFromFavorites: 'Usunąć wpis z ulubionych?',
+    removeFromHistory: 'Usuń z historii',
+    removeFromFavorites: 'Usuń z ulubionych',
     selectPhoto: 'Wybierz zdjęcie do wyświetlenia',
+    lists: 'Albumy',
+    saveToList: 'Zapisz w albumie',
+    newList: 'Nowy album',
+    createList: 'Utwórz nowy album',
+    listName: 'Nazwa albumu',
+    create: 'Utwórz',
+    addHint: 'Stuknij serce na zdjęciu, aby zapisać je w albumie',
+    emptyList: 'W tym albumie nie ma jeszcze zdjęć',
+    renameList: 'Zmień nazwę albumu',
+    deleteList: 'Usuń album',
+    deleteListQuestion: 'Usunąć album „%{name}”?',
+    removeFromList: 'Usuń z albumu',
   },
   news: {
     posts: 'Wpisy',
@@ -168,6 +186,9 @@ export const pl = {
     markerHint: 'Styl znaczników w Mapach Google.',
     mapProviderSection: 'Dostawca mapy',
     mapProviderHint: 'Który serwis rysuje mapę.',
+    placeSearchSection: 'Wyszukiwanie miejsc',
+    placeSearchHint:
+      'Która usługa wyszukuje miejsca na mapie.',
     yandexConsent:
       'Gdy mapę wyświetla Yandex, otrzymuje Twój adres IP, identyfikator urządzenia i lokalizację oraz przetwarza je na własnych warunkach. Wybrać Yandex Maps?',
     yandexConsentConfirm: 'Wybierz Yandex Maps',
@@ -204,8 +225,10 @@ export const pl = {
     aboutPastVu: 'O PastVu',
     webVersion: 'PastVu w sieci',
     github: 'Kod aplikacji na GitHubie',
-    privacyPolicy: 'Polityka prywatności',
     yandexTerms: 'Warunki korzystania z Yandex Maps',
+    googleNotice:
+      'Funkcje i treści Google Maps w aplikacji — Street View, mapa Google na Androidzie i wyszukiwanie miejsc Google — podlegają Dodatkowym warunkom korzystania z usług Google Maps/Google Earth oraz Polityce prywatności Google.',
+    googleLicenses: 'Licencje Google Places SDK',
     osmCopyright: 'OpenStreetMap: autorzy i licencja',
     translationTitle: 'Tłumaczenie',
     translationText:

@@ -9,6 +9,9 @@ export const de = {
     retry: 'Erneut versuchen',
     loading: 'Wird geladen…',
     showMore: 'Mehr anzeigen',
+    back: 'Zurück',
+    more: 'Weitere Aktionen',
+    close: 'Schließen',
   },
   tabs: {
     map: 'Karte',
@@ -45,6 +48,9 @@ export const de = {
     nearbyError: 'Fotos in der Nähe konnten nicht geladen werden',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: 'Das Limit der Google-Suche ist erreicht',
+    googleSearchLimitText:
+      'Die Ortssuche von Google ist kostenpflichtig, die App aber kostenlos. Deshalb hat die Google-Suche ein tägliches Anfragelimit, das für alle Nutzer gemeinsam gilt. Dieses Limit ist jetzt erreicht, und die Suche wurde auf LocationIQ umgestellt.\n\nDas Limit wird um %{time} zurückgesetzt. Danach können Sie wieder zu Google wechseln: %{path}.',
   },
   photo: {
     infoError: 'Fotodetails konnten nicht geladen werden',
@@ -128,9 +134,21 @@ export const de = {
     historyTitle: 'Verlauf',
     historyHint: 'Der Verlauf speichert die letzten 1000 angesehenen Fotos',
     favoritesHint: 'Hier erscheinen Fotos, die Sie als Favoriten markieren',
-    removeFromHistory: 'Eintrag aus dem Verlauf entfernen?',
-    removeFromFavorites: 'Eintrag aus den Favoriten entfernen?',
+    removeFromHistory: 'Aus dem Verlauf entfernen',
+    removeFromFavorites: 'Aus den Favoriten entfernen',
     selectPhoto: 'Wählen Sie ein Foto zum Ansehen',
+    lists: 'Alben',
+    saveToList: 'In Album speichern',
+    newList: 'Neues Album',
+    createList: 'Neues Album erstellen',
+    listName: 'Name des Albums',
+    create: 'Erstellen',
+    addHint: 'Tippen Sie auf das Herz eines Fotos, um es in einem Album zu speichern',
+    emptyList: 'Dieses Album enthält noch keine Fotos',
+    renameList: 'Album umbenennen',
+    deleteList: 'Album löschen',
+    deleteListQuestion: 'Album „%{name}“ löschen?',
+    removeFromList: 'Aus dem Album entfernen',
   },
   news: {
     posts: 'Beiträge',
@@ -168,6 +186,9 @@ export const de = {
     markerHint: 'Stil der Markierungen in Google Maps.',
     mapProviderSection: 'Kartendienst',
     mapProviderHint: 'Welcher Dienst die Karte zeichnet.',
+    placeSearchSection: 'Ortssuche',
+    placeSearchHint:
+      'Welcher Dienst Orte auf der Karte findet.',
     yandexConsent:
       'Wenn Yandex die Karte anzeigt, erhält es Ihre IP-Adresse, Geräte-ID und Ihren Standort und verarbeitet sie nach seinen eigenen Bedingungen. Yandex Maps verwenden?',
     yandexConsentConfirm: 'Yandex Maps verwenden',
@@ -204,8 +225,10 @@ export const de = {
     aboutPastVu: 'Über PastVu',
     webVersion: 'PastVu im Web',
     github: 'Quellcode der App auf GitHub',
-    privacyPolicy: 'Datenschutzerklärung',
     yandexTerms: 'Nutzungsbedingungen von Yandex Maps',
+    googleNotice:
+      'Google Maps-Funktionen und -Inhalte in der App – Street View, die Google-Karte unter Android und die Google-Ortssuche – unterliegen den Zusätzlichen Nutzungsbedingungen für Google Maps/Google Earth und der Datenschutzerklärung von Google.',
+    googleLicenses: 'Lizenzen des Google Places SDK',
     osmCopyright: 'OpenStreetMap: Mitwirkende und Lizenz',
     translationTitle: 'Übersetzung',
     translationText:

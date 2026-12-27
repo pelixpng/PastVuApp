@@ -9,6 +9,9 @@ export const fi = {
     retry: 'Yritä uudelleen',
     loading: 'Ladataan…',
     showMore: 'Näytä lisää',
+    back: 'Takaisin',
+    more: 'Lisää toimintoja',
+    close: 'Sulje',
   },
   tabs: {
     map: 'Kartta',
@@ -43,6 +46,9 @@ export const fi = {
     nearbyError: 'Lähistön kuvien lataus epäonnistui',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: 'Google-haun raja on täynnä',
+    googleSearchLimitText:
+      'Googlen paikkahaku on maksullinen, mutta sovellus on ilmainen, joten Google-haulla on päivittäinen hakuraja, joka on yhteinen kaikille käyttäjille. Raja on nyt täynnä, minkä vuoksi haku vaihdettiin LocationIQ:hun.\n\nRaja nollautuu kello %{time}. Sen jälkeen voit vaihtaa takaisin Googleen: %{path}.',
   },
   photo: {
     infoError: 'Kuvan tietojen lataus epäonnistui',
@@ -126,9 +132,21 @@ export const fi = {
     historyTitle: 'Katseluhistoria',
     historyHint: 'Historia säilyttää 1000 viimeksi katsottua kuvaa',
     favoritesHint: 'Suosikeiksi merkityt kuvat näkyvät täällä',
-    removeFromHistory: 'Poistetaanko kuva historiasta?',
-    removeFromFavorites: 'Poistetaanko kuva suosikeista?',
+    removeFromHistory: 'Poista historiasta',
+    removeFromFavorites: 'Poista suosikeista',
     selectPhoto: 'Valitse katsottava kuva',
+    lists: 'Albumit',
+    saveToList: 'Tallenna albumiin',
+    newList: 'Uusi albumi',
+    createList: 'Luo uusi albumi',
+    listName: 'Albumin nimi',
+    create: 'Luo',
+    addHint: 'Tallenna kuva albumiin napauttamalla sen sydäntä',
+    emptyList: 'Tässä albumissa ei ole vielä kuvia',
+    renameList: 'Nimeä albumi uudelleen',
+    deleteList: 'Poista albumi',
+    deleteListQuestion: 'Poistetaanko albumi ”%{name}”?',
+    removeFromList: 'Poista albumista',
   },
   news: {
     posts: 'Julkaisut',
@@ -166,6 +184,9 @@ export const fi = {
     markerHint: 'Merkkien tyyli Google Mapsissa.',
     mapProviderSection: 'Karttapalvelu',
     mapProviderHint: 'Mikä palvelu piirtää kartan.',
+    placeSearchSection: 'Paikkahaku',
+    placeSearchHint:
+      'Mikä palvelu etsii paikkoja kartalta.',
     yandexConsent:
       'Kun Yandex näyttää kartan, se saa IP-osoitteesi, laitetunnuksen ja sijaintisi ja käsittelee niitä omien ehtojensa mukaan. Valitaanko Yandex Maps?',
     yandexConsentConfirm: 'Valitse Yandex Maps',
@@ -202,8 +223,10 @@ export const fi = {
     aboutPastVu: 'Tietoja PastVusta',
     webVersion: 'PastVu verkossa',
     github: 'Sovelluksen lähdekoodi GitHubissa',
-    privacyPolicy: 'Tietosuojakäytäntö',
     yandexTerms: 'Yandex Mapsin käyttöehdot',
+    googleNotice:
+      'Sovelluksen Google Maps -ominaisuuksiin ja -sisältöön – Street View, Google-kartta Androidilla ja Googlen paikkahaku – sovelletaan Google Maps/Google Earth -lisäehtoja ja Googlen tietosuojakäytäntöä.',
+    googleLicenses: 'Google Places SDK:n lisenssit',
     osmCopyright: 'OpenStreetMap: tekijät ja lisenssi',
     translationTitle: 'Käännökset',
     translationText:

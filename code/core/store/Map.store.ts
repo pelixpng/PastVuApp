@@ -8,6 +8,12 @@ import { Store } from './Store'
  */
 export type MapProvider = 'apple' | 'google' | 'yandex' | 'osm'
 
+/**
+ * Whose search finds places: LocationIQ's (over OpenStreetMap data), the app's own field and list,
+ * or Google's (Places UI Kit), its list under the field as the text is typed.
+ */
+export type PlaceSearchProvider = 'locationiq' | 'google'
+
 /** The platform's own map: what the app draws until another is picked. */
 const platformMapProvider: MapProvider = Platform.OS === 'ios' ? 'apple' : 'google'
 
@@ -17,6 +23,7 @@ class MapStore extends Store {
 	maxPhotoOnMap = MMKVStorage.get('MaxPhoto') ?? 150
 	mapProvider: MapProvider =
 		MMKVStorage.get('mapProvider') ?? platformMapProvider
+	placeSearch: PlaceSearchProvider = MMKVStorage.get('placeSearch') === 'google' ? 'google' : 'locationiq'
 	/**
 	 * The user agreed to what Yandex collects (its terms, 8.1: IP address, device ID, location),
 	 * asked once, when Yandex Maps is first chosen in the settings.
@@ -55,6 +62,12 @@ class MapStore extends Store {
 		this.yandexConsent = true
 		MMKVStorage.set('yandexConsent', 'yes')
 		this.setMapProvider('yandex')
+	}
+
+	setPlaceSearch = (value: string) => {
+		this.placeSearch = value === 'google' ? 'google' : 'locationiq'
+		MMKVStorage.set('placeSearch', this.placeSearch)
+		this.emit()
 	}
 
 	setMarkerType = (value: string) => {

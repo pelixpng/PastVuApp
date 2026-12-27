@@ -158,8 +158,7 @@ export const wideSheetGeometry = (
  * Narrow: how far up from the map's bottom edge the logos of Apple and Yandex go, which their terms
  * want in sight: above the sheet where it rests, collapsed (also when pulled higher) or dropped to
  * its row of photos. The sheet's heights count from the bottom of the screen; the map runs down to it
- * behind the panel (`tabBarHeight` is 0), and on iPhone Duo's cover display ends at the top of the tab
- * bar. Undefined while the sheet is away: just above the panel, or the years slider.
+ * behind the panel (`tabBarHeight` is 0). Undefined while the sheet is away: just above the panel.
  */
 export const compactMapBottomInset = (
 	logoStop: SheetSnap,

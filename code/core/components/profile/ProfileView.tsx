@@ -5,7 +5,7 @@ import { useTheme } from 'expo-router'
 import { CustomTheme } from '../theme/Theme'
 import StandardAvatar from '../../../assets/avatar.png'
 import { formatLongDate, t, TranslationKey } from '../../i18n'
-import { formatNumber } from '../../utils/formatNumber'
+import { countPhrase } from '../../utils/formatNumber'
 import { UserProfile } from '../../types/apiUserProfile'
 import { Spacer } from '../ui/Spacer'
 import { HeaderIconButton } from '../ui/buttons/HeaderIconButton'
@@ -20,12 +20,6 @@ const URL_PATTERN = /((?:https?:\/\/|www\.)[^\s<>"']+)/i
 const openLink = (url: string) => {
   const trimmed = url.replace(/[.,;:!?)]+$/, '')
   Linking.openURL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`)
-}
-
-/** A plural phrase such as "28 407 comments", with the number grouped the way the language writes it. */
-const countPhrase = (key: TranslationKey, count: number) => {
-  // `t` prints the bare number; only the digits change, so the plural form stays right.
-  return t(key, { count }).replace(String(count), formatNumber(count))
 }
 
 const formatRegistration = (iso?: string) => {

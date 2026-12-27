@@ -48,7 +48,7 @@ struct SlideShowEntryView: View {
     }
     
   private var emptyView: some View {
-      Text("Нет фото для просмотра")
+      Text(WidgetText.current.nothingViewed)
           .font(.system(size: 12))
           .foregroundStyle(.secondary)
           .frame(maxWidth: .infinity, maxHeight: .infinity)

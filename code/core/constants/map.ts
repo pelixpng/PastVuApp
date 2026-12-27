@@ -106,7 +106,9 @@ const CITY_BY_LANGUAGE: Record<string, Point> = {
 	lt: CITY_BY_COUNTRY.LT,
 	sr: CITY_BY_COUNTRY.RS,
 	hr: CITY_BY_COUNTRY.HR,
-	fr: CITY_BY_COUNTRY.FR
+	fr: CITY_BY_COUNTRY.FR,
+	es: CITY_BY_COUNTRY.ES,
+	pt: CITY_BY_COUNTRY.BR
 }
 
 /** Densest PastVu coverage outside Russia; the last resort when nothing else is known. */

@@ -9,6 +9,9 @@ export const lt = {
     retry: 'Bandyti dar kartą',
     loading: 'Įkeliama…',
     showMore: 'Rodyti daugiau',
+    back: 'Atgal',
+    more: 'Daugiau veiksmų',
+    close: 'Uždaryti',
   },
   tabs: {
     map: 'Žemėlapis',
@@ -43,6 +46,9 @@ export const lt = {
     nearbyError: 'Nepavyko įkelti nuotraukų netoliese',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: '„Google“ paieškos limitas išnaudotas',
+    googleSearchLimitText:
+      '„Google“ vietų paieška yra mokama, o programėlė – nemokama, todėl „Google“ paieškai taikomas dienos užklausų limitas, bendras visiems naudotojams. Šiuo metu limitas išnaudotas, tad paieška perjungta į LocationIQ.\n\nLimitas atsinaujins %{time}. Po to galėsite grįžti prie „Google“: %{path}.',
   },
   photo: {
     infoError: 'Nepavyko įkelti nuotraukos informacijos',
@@ -127,9 +133,21 @@ export const lt = {
     historyTitle: 'Peržiūros istorija',
     historyHint: 'Istorijoje saugoma 1000 paskutinių peržiūrėtų nuotraukų',
     favoritesHint: 'Čia bus rodomos nuotraukos, kurias pridėjote prie mėgstamiausių',
-    removeFromHistory: 'Pašalinti įrašą iš istorijos?',
-    removeFromFavorites: 'Pašalinti įrašą iš mėgstamiausių?',
+    removeFromHistory: 'Pašalinti iš istorijos',
+    removeFromFavorites: 'Pašalinti iš mėgstamiausių',
     selectPhoto: 'Pasirinkite nuotrauką peržiūrai',
+    lists: 'Albumai',
+    saveToList: 'Išsaugoti albume',
+    newList: 'Naujas albumas',
+    createList: 'Sukurti naują albumą',
+    listName: 'Albumo pavadinimas',
+    create: 'Sukurti',
+    addHint: 'Palieskite širdelę ant nuotraukos, kad išsaugotumėte ją albume',
+    emptyList: 'Šiame albume dar nėra nuotraukų',
+    renameList: 'Pervadinti albumą',
+    deleteList: 'Ištrinti albumą',
+    deleteListQuestion: 'Ištrinti albumą „%{name}“?',
+    removeFromList: 'Pašalinti iš albumo',
   },
   news: {
     posts: 'Įrašai',
@@ -167,6 +185,9 @@ export const lt = {
     markerHint: 'Žymeklių stilius „Google“ žemėlapiuose.',
     mapProviderSection: 'Žemėlapių paslauga',
     mapProviderHint: 'Kuri paslauga piešia žemėlapį.',
+    placeSearchSection: 'Vietų paieška',
+    placeSearchHint:
+      'Kuri paslauga ieško vietų žemėlapyje.',
     yandexConsent:
       'Kai žemėlapį rodo Yandex, jis gauna jūsų IP adresą, įrenginio ID ir vietą ir tvarko juos pagal savo sąlygas. Pasirinkti Yandex Maps?',
     yandexConsentConfirm: 'Pasirinkti Yandex Maps',
@@ -203,8 +224,10 @@ export const lt = {
     aboutPastVu: 'Apie PastVu',
     webVersion: 'PastVu internete',
     github: 'Programėlės kodas „GitHub“',
-    privacyPolicy: 'Privatumo politika',
     yandexTerms: 'Yandex Maps naudojimo sąlygos',
+    googleNotice:
+      'Programėlės „Google Maps“ funkcijoms ir turiniui – „Street View“, „Google“ žemėlapiui „Android“ ir „Google“ vietų paieškai – taikomos „Google Maps“ / „Google Earth“ papildomos paslaugų teikimo sąlygos ir „Google“ privatumo politika.',
+    googleLicenses: '„Google Places SDK“ licencijos',
     osmCopyright: 'OpenStreetMap: autoriai ir licencija',
     translationTitle: 'Vertimas',
     translationText:

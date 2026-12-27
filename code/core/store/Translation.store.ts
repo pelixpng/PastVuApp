@@ -81,6 +81,8 @@ const SCRIPTS: Record<AppLocale, RegExp> = {
   lt: LATIN,
   hr: LATIN,
   fr: LATIN,
+  es: LATIN,
+  pt: LATIN,
 }
 
 /**

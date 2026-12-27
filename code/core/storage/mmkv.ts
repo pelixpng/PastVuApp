@@ -8,11 +8,14 @@ type MMKVStorageType =
   | 'MaxPhoto'
   | 'mapType'
   | 'mapProvider'
+  | 'placeSearch'
   | 'markerType'
   | 'RangeYears'
   | 'RegionString'
+  | 'googlePlaceMark'
   | 'History'
   | 'Favorites'
+  | 'PhotoLists'
   | 'isShowCluster'
   | 'isFirstLaunch'
   | 'locale'
@@ -42,4 +45,5 @@ const getFromMMKVStorage = (key: MMKVStorageType) => {
 export const MMKVStorage = {
   get: getFromMMKVStorage,
   set: setToMMKVStorage,
+  delete: (key: MMKVStorageType) => mmkv.delete(key),
 }

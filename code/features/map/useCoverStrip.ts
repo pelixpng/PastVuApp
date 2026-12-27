@@ -6,7 +6,7 @@ import LocaleStore from '../../core/store/Locale.store'
 import { useStore } from '../../core/store/Store'
 
 type CoverStripOptions = {
-	/** Whether the map is the one on iPhone Duo's cover display: see useMapPanelMode. */
+	/** Whether the map is the one on iPhone Duo's cover display: see useDuoCover. */
 	cover: boolean
 	/** Shown: the map is the tab in front, nothing on it would be under the buttons. */
 	shown: boolean

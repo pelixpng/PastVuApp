@@ -11,9 +11,9 @@ struct HistoryList: Widget {
         ) { entry in
           HistoryEntryView(entry: entry)
         }
-        .configurationDisplayName("История")
-        .description("Последние 5 просмотренных фотографий.")
-        .supportedFamilies([.systemExtraLarge, .systemLarge])
+        .configurationDisplayName(WidgetText.current.historyName)
+        .description(WidgetText.current.historyDescription)
+        .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge])
     }
 }
 

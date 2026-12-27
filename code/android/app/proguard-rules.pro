@@ -22,6 +22,7 @@
 -keep class expo.modules.appkeys.** { *; }
 -keep class expo.modules.screencapture.** { *; }
 -keep class expo.modules.windowregion.** { *; }
+-keep class expo.modules.placesui.** { *; }
 -keep class expo.modules.colorizer.** { *; }
 # ONNX Runtime's Java classes are created and read from its native library.
 -keep class ai.onnxruntime.** { *; }

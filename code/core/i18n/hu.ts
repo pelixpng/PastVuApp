@@ -9,6 +9,9 @@ export const hu = {
     retry: 'Újra',
     loading: 'Betöltés…',
     showMore: 'Több megjelenítése',
+    back: 'Vissza',
+    more: 'További műveletek',
+    close: 'Bezárás',
   },
   tabs: {
     map: 'Térkép',
@@ -43,6 +46,9 @@ export const hu = {
     nearbyError: 'Nem sikerült betölteni a közeli fotókat',
     distanceM: '%{distance} m',
     distanceKm: '%{distance} km',
+    googleSearchLimitTitle: 'Elfogyott a Google-keresés napi kerete',
+    googleSearchLimitText:
+      'A Google helykeresése fizetős, az alkalmazás viszont ingyenes, ezért a Google-keresésnek napi lekérdezési kerete van, amelyen az összes felhasználó osztozik. A keret most elfogyott, így a keresés átváltott a LocationIQ-ra.\n\nA keret %{time}-kor megújul. Ezután visszaválthat a Google-ra: %{path}.',
   },
   photo: {
     infoError: 'Nem sikerült betölteni a fotó adatait',
@@ -126,9 +132,21 @@ export const hu = {
     historyTitle: 'Előzmények',
     historyHint: 'Az előzmények az utoljára megtekintett 1000 fotót őrzik meg',
     favoritesHint: 'Itt jelennek meg a kedvencnek jelölt fotók',
-    removeFromHistory: 'Eltávolítja a bejegyzést az előzményekből?',
-    removeFromFavorites: 'Eltávolítja a bejegyzést a kedvencekből?',
+    removeFromHistory: 'Eltávolítás az előzményekből',
+    removeFromFavorites: 'Eltávolítás a kedvencekből',
     selectPhoto: 'Válasszon egy fotót a megtekintéshez',
+    lists: 'Albumok',
+    saveToList: 'Mentés albumba',
+    newList: 'Új album',
+    createList: 'Új album létrehozása',
+    listName: 'Az album neve',
+    create: 'Létrehozás',
+    addHint: 'Koppintson a szívre egy fotón, hogy albumba mentse',
+    emptyList: 'Ebben az albumban még nincsenek fotók',
+    renameList: 'Album átnevezése',
+    deleteList: 'Album törlése',
+    deleteListQuestion: 'Törli a(z) „%{name}” albumot?',
+    removeFromList: 'Eltávolítás az albumból',
   },
   news: {
     posts: 'Bejegyzések',
@@ -166,6 +184,9 @@ export const hu = {
     markerHint: 'A jelölők stílusa a Google Térképen.',
     mapProviderSection: 'Térképszolgáltató',
     mapProviderHint: 'Melyik szolgáltatás rajzolja a térképet.',
+    placeSearchSection: 'Helykeresés',
+    placeSearchHint:
+      'Melyik szolgáltatás keres helyeket a térképen.',
     yandexConsent:
       'Ha a térképet a Yandex jeleníti meg, megkapja az Ön IP-címét, eszközazonosítóját és helyadatait, és saját feltételei szerint kezeli őket. A Yandex Mapset választja?',
     yandexConsentConfirm: 'Yandex Maps választása',
@@ -202,8 +223,10 @@ export const hu = {
     aboutPastVu: 'A PastVu-ról',
     webVersion: 'PastVu a weben',
     github: 'Az alkalmazás forráskódja a GitHubon',
-    privacyPolicy: 'Adatvédelmi irányelvek',
     yandexTerms: 'A Yandex Maps felhasználási feltételei',
+    googleNotice:
+      'Az alkalmazás Google Maps-funkcióira és -tartalmaira – Street View, Google-térkép Androidon és Google-helykeresés – a Google Maps/Google Earth kiegészítő szolgáltatási feltételei és a Google adatvédelmi irányelvei vonatkoznak.',
+    googleLicenses: 'A Google Places SDK licencei',
     osmCopyright: 'OpenStreetMap: szerzők és licenc',
     translationTitle: 'Fordítás',
     translationText:

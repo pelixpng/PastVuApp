@@ -104,18 +104,19 @@ android {
             STREET_VIEW_API_KEY: pastvuKey('STREET_VIEW_API_KEY_ANDROID') ?: pastvuKey('STREET_VIEW_API_KEY'),
             YANDEX_MAPS_API_KEY: pastvuKey('YANDEX_MAPS_API_KEY_ANDROID') ?: pastvuKey('YANDEX_MAPS_API_KEY'),
             TRANSLATE_API_KEY: pastvuKey('TRANSLATE_API_KEY_ANDROID') ?: pastvuKey('TRANSLATE_API_KEY'),
+            PLACES_UI_API_KEY: pastvuKey('PLACES_UI_API_KEY_ANDROID') ?: pastvuKey('PLACES_UI_API_KEY'),
         ]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 62
-        versionName "2.11.0"
+        versionCode 65
+        versionName "2.12.0"
 
         // PastVu: phones only (arm64 and 32-bit arm), for every native library, not just React
         // Native's: reactNativeArchitectures in gradle.properties only governs the libraries built
         // from source, while prebuilt ones (ONNX Runtime, Yandex MapKit) would still bring x86.
         ndk { abiFilters(*((findProperty('reactNativeArchitectures') ?: 'armeabi-v7a,arm64-v8a').split(','))) }
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
-        resourceConfigurations += ["b+ru", "b+en", "b+uk", "b+be", "b+pl", "b+de", "b+cs", "b+hu", "b+fi", "b+et", "b+lv", "b+lt", "b+sr", "b+hr", "b+fr"]
+        resourceConfigurations += ["b+ru", "b+en", "b+uk", "b+be", "b+pl", "b+de", "b+cs", "b+hu", "b+fi", "b+et", "b+lv", "b+lt", "b+sr", "b+hr", "b+fr", "b+es", "b+pt"]
     }
     signingConfigs {
         release {
